@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-800 // ITEL Cosmic Neural Web 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #06010f;
+      color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      user-select: none;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .hud-top, .hud-bottom {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 4, 24, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .hud-top { top: 14px; }
+    .hud-bottom { bottom: 14px; }
+
+    body.tv-mode .hud-top,
+    body.tv-mode .hud-bottom {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fef08a;
+    }
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #fbbf24;
+      box-shadow: 0 0 12px #fbbf24;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .hint {
+      font-size: 12px;
+      color: rgba(233, 213, 255, 0.65);
+      font-weight: 400;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      background: rgba(24, 9, 44, 0.72);
+      color: #f3e8ff;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    .btn.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fef08a;
+      font-weight: 700;
+    }
+    .btn-gold {
+      background: #fbbf24;
+      border-color: #fbbf24;
+      color: #090312;
+      font-weight: 700;
+    }
+    .btn-gold:hover { color: #090312; filter: brightness(1.08); }
+
+    .thought-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      font-size: 13px;
+    }
+    .badge {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #090312;
+    }
+    .thought-text {
+      color: #fffbeb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta {
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: rgba(233, 213, 255, 0.78);
+    }
+    .tv-exit {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      display: none;
+    }
+    body.tv-mode .tv-exit { display: block; }
+    @media (max-width: 640px) {
+      .hint { display: none; }
+      .hud-top, .hud-bottom { left: 10px; right: 10px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cosmos"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <span>T-800 // ITEL COSMIC NEURAL WEB</span>
+      <span class="hint">· Arrastra para rotar 3D · Rueda para zoom</span>
+    </div>
+    <div class="controls">
+      <button data-sc="0" class="btn sc-btn">📍 OZmap</button>
+      <button data-sc="1" class="btn sc-btn">📡 GPON</button>
+      <button data-sc="2" class="btn sc-btn">🚨 O&amp;M+GPS</button>
+      <button data-sc="3" class="btn sc-btn">📊 Excel</button>
+      <button id="auto-btn" class="btn btn-gold">♾️ Auto</button>
+      <button id="tv-btn" class="btn" title="Ocultar barras para pantalla completa / TV">📺 Modo TV</button>
+    </div>
+  </header>
+
+  <button id="tv-exit" class="btn tv-exit">Salir Modo TV (ESC)</button>
+
+  <footer class="hud-bottom">
+    <div class="thought-wrap">
+      <span id="stage-badge" class="badge">SINAPSIS</span>
+      <span id="thought-line" class="thought-text">Inicializando red neuronal cósmica T-800...</span>
+    </div>
+    <span id="latency-readout" class="meta">165 neuronas · 6 sistemas ITEL</span>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById("cosmos");
+    const ctx = canvas.getContext("2d");
+    const stageBadge = document.getElementById("stage-badge");
+    const thoughtLine = document.getElementById("thought-line");
+    const latencyReadout = document.getElementById("latency-readout");
+    const autoBtn = document.getElementById("auto-btn");
+    const tvBtn = document.getElementById("tv-btn");
+    const tvExit = document.getElementById("tv-exit");
+
+    let seed = 80042;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    const SOMAS = [
+      { id: "core",        label: "T-800",       sub: "Skynet Ops Core", x:  0.00, y:  0.00, z:  0.00, r: 10.5, kind: "core" },
+      { id: "whatsapp",    label: "WhatsApp",    sub: "Cloud API Live",  x: -2.05, y: -0.15, z:  0.52, r:  6.6, kind: "channel" },
+      { id: "telegram",    label: "Telegram",    sub: "4 Bots",          x: -1.62, y:  0.96, z: -0.72, r:  5.6, kind: "channel" },
+      { id: "ozmap",       label: "OZmap 400m",  sub: "548 NAPs",        x:  1.82, y: -0.84, z:  0.60, r:  6.2, kind: "sys" },
+      { id: "gpon",        label: "GPON OLT",    sub: "544 ONUs · 88%",  x:  2.14, y:  0.14, z: -0.35, r:  6.5, kind: "sys" },
+      { id: "adminticket", label: "AdminTicket", sub: "16 Cuadrillas",   x:  1.54, y:  1.00, z:  0.66, r:  6.2, kind: "sys" },
+      { id: "traccar",     label: "Traccar GPS", sub: "22 Vehículos",    x:  0.34, y:  1.38, z: -1.16, r:  5.8, kind: "sys" },
+      { id: "nioa",        label: "NIOA N+3",    sub: "Survey & SLA",    x:  0.48, y: -1.32, z: -1.00, r:  5.8, kind: "sys" },
+      { id: "bodega",      label: "Bodega DB",   sub: "SQLite WAL",      x: -0.56, y: -1.24, z:  1.08, r:  5.4, kind: "sys" },
+    ];
+
+    const NODES = SOMAS.map((s, idx) => ({
+      ...s,
+      idx,
+      isSoma: true,
+      energy: s.id === "core" ? 0.6 : 0.16,
+      phase: rand() * Math.PI * 2,
+    }));
+
+    for (let i = 1; i < SOMAS.length; i++) {
+      const a = SOMAS[0], b = SOMAS[i];
+      for (let k = 1; k <= 5; k++) {
+        const f = k / 6;
+        const spread = 0.30;
+        NODES.push({
+          id: `br_${i}_${k}`,
+          label: "",
+          isSoma: false,
+          x: a.x + (b.x - a.x) * f + (rand() - 0.5) * spread,
+          y: a.y + (b.y - a.y) * f + (rand() - 0.5) * spread,
+          z: a.z + (b.z - a.z) * f + (rand() - 0.5) * spread,
+          r: 1.5 + rand() * 2.2,
+          owner: b.id,
+          energy: 0.05,
+          phase: rand() * Math.PI * 2,
+        });
+      }
+      for (let h = 0; h < 8; h++) {
+        const th = rand() * Math.PI * 2;
+        const ph = (rand() - 0.5) * Math.PI;
+        const dist = 0.26 + rand() * 0.48;
+        NODES.push({
+          id: `hl_${i}_${h}`,
+          label: "",
+          isSoma: false,
+          x: b.x + Math.cos(th) * Math.cos(ph) * dist,
+          y: b.y + Math.sin(ph) * dist,
+          z: b.z + Math.sin(th) * Math.cos(ph) * dist,
+          r: 1.1 + rand() * 1.8,
+          owner: b.id,
+          energy: 0.04,
+          phase: rand() * Math.PI * 2,
+        });
+      }
+    }
+
+    for (let c = 0; c < 56; c++) {
+      const th = rand() * Math.PI * 2;
+      const ph = (rand() - 0.5) * Math.PI * 0.92;
+      const rad = 1.25 + rand() * 1.75;
+      NODES.push({
+        id: `cos_${c}`,
+        label: "",
+        isSoma: false,
+        x: Math.cos(th) * Math.cos(ph) * rad,
+        y: Math.sin(ph) * rad * 0.80,
+        z: Math.sin(th) * Math.cos(ph) * rad,
+        r: 1.0 + rand() * 1.9,
+        energy: 0.03,
+        phase: rand() * Math.PI * 2,
+      });
+    }
+
+    const EDGES = [];
+    for (let i = 0; i < NODES.length; i++) {
+      const ni = NODES[i];
+      const maxLinks = ni.isSoma ? 10 : 4;
+      const cand = [];
+      for (let j = i + 1; j < NODES.length; j++) {
+        const nj = NODES[j];
+        const d = Math.hypot(ni.x - nj.x, ni.y - nj.y, ni.z - nj.z);
+        if (d < 0.95) cand.push({ j, d });
+      }
+      cand.sort((a, b) => a.d - b.d);
+      for (let k = 0; k < Math.min(maxLinks, cand.length); k++) {
+        const j = cand[k].j;
+        const nj = NODES[j];
+        EDGES.push({
+          a: i,
+          b: j,
+          cx: (ni.x + nj.x) / 2 + (rand() - 0.5) * 0.26,
+          cy: (ni.y + nj.y) / 2 + (rand() - 0.5) * 0.26,
+          cz: (ni.z + nj.z) / 2 + (rand() - 0.5) * 0.26,
+          warm: (ni.x + nj.x) > 0,
+          energy: 0,
+        });
+      }
+    }
+
+    const AXONS = {};
+    for (let i = 1; i < SOMAS.length; i++) {
+      const a = SOMAS[0], b = SOMAS[i];
+      AXONS[b.id] = {
+        a: 0,
+        b: i,
+        cx: (a.x + b.x) / 2 + (rand() - 0.5) * 0.36,
+        cy: (a.y + b.y) / 2 + (rand() - 0.5) * 0.36,
+        cz: (a.z + b.z) / 2 + (rand() - 0.5) * 0.36,
+        cx2: (a.x + b.x) / 2 - (rand() - 0.5) * 0.32,
+        cy2: (a.y + b.y) / 2 + (rand() - 0.5) * 0.30,
+        cz2: (a.z + b.z) / 2 - (rand() - 0.5) * 0.32,
+      };
+    }
+
+    const STARS = Array.from({ length: 220 }, () => ({
+      x: (rand() - 0.5) * 8.5,
+      y: (rand() - 0.5) * 5.8,
+      z: (rand() - 0.5) * 6.0,
+      r: 0.5 + rand() * 1.2,
+      tw: rand() * Math.PI * 2,
+    }));
+
+    const SCENARIOS = [
+      {
+        name: "Cobertura FTTH",
+        source: "whatsapp",
+        targets: ["ozmap"],
+        prompt: "📍 Pin GPS (12.1529, -86.1857) entrando desde WhatsApp...",
+        thinking: "Sinapsis T-800 activada → barrido geoespacial OZmap (radio 400 m)...",
+        querying: "Escaneando 1,314 cajas y 548 NAPs en la red óptica FTTH...",
+        reply: "✨ Afirmativo: cobertura activa (NAP04 a 314 m · 16/16 puertos libres)",
+        ms: "1.8 s",
+      },
+      {
+        name: "Telemetría GPON",
+        source: "whatsapp",
+        targets: ["gpon"],
+        prompt: "💬 Comando WhatsApp: \"Estado del cliente 29281389\"",
+        thinking: "Cascada neural T-800 → interrogando OLT Estelí + potencia RX...",
+        querying: "Puerto PON 0/2/3: RX -25.85 dBm · 24/25 ONUs online · 11.9 km...",
+        reply: "✨ Escaneo completado: ONU Online · -25.85 dBm · Sin falla masiva PON",
+        ms: "2.3 s",
+      },
+      {
+        name: "Avería Crítica + GPS",
+        source: "whatsapp",
+        targets: ["adminticket", "traccar"],
+        prompt: "💬 Comando WhatsApp: \"Averías críticas y cuadrilla más cercana\"",
+        thinking: "Activación paralela → AdminTicket + Traccar GPS en tiempo real...",
+        querying: "Triangulando 43 órdenes en campo con 22 unidades GPS activas...",
+        reply: "✨ Objetivo localizado: 1 crítica sin asignar · Unidad más cercana a 1.4 km",
+        ms: "2.0 s",
+      },
+      {
+        name: "Plan Excel + N+3",
+        source: "whatsapp",
+        targets: ["adminticket", "nioa"],
+        prompt: "💬 Comando WhatsApp: \"Genera el Excel operativo y SLA N+3\"",
+        thinking: "Convergencia sináptica → AdminTicket (16 cuadrillas) + NIOA (SLA N+3)...",
+        querying: "Compilando libro corporativo .xlsx de 6 pestañas en vivo...",
+        reply: "✨ Transmisión completa: Plan_Operativo_ITEL.xlsx enviado a WhatsApp",
+        ms: "2.9 s",
+      },
+    ];
+
+    let W = window.innerWidth, H = window.innerHeight, DPR = 1;
+    let rotY = -0.18, rotX = 0.14, velY = 0.0022, zoom = 1.0;
+    let dragging = false, lastX = 0, lastY = 0;
+    let autoMode = true, scIndex = 0, scTimer = 0, phase = -1;
+    let sparks = [], t = 0;
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    function project(x, y, z) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx;
+      const z2 = y * sx + z1 * cx;
+      const cam = 5.4 / zoom;
+      const scale = Math.min(W, H * 1.45) * 0.38;
+      const fov = cam / Math.max(1.2, cam - z2);
+      return {
+        sx: W / 2 + x1 * scale * fov,
+        sy: H / 2 + y2 * scale * fov,
+        z: z2,
+        fov,
+      };
+    }
+
+    function fireAxon(targetId, toCore, warm) {
+      for (let i = 0; i < 7; i++) {
+        sparks.push({ targetId, toCore, p: -i * 0.08, speed: 0.019 + rand() * 0.006, warm, alt: i % 2 === 1 });
+      }
+      for (const n of NODES) {
+        if (n.id === targetId || n.owner === targetId || n.id === "core") {
+          n.energy = Math.min(1, n.energy + 0.85);
+        }
+      }
+    }
+
+    function igniteCascade() {
+      for (const n of NODES) if (rand() < 0.72) n.energy = Math.min(1, n.energy + 0.55 + rand() * 0.45);
+      for (const e of EDGES) if (rand() < 0.55) e.energy = Math.min(1, e.energy + 0.78);
+    }
+
+    function updateButtons() {
+      document.querySelectorAll(".sc-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.sc) === scIndex);
+      });
+      autoBtn.style.opacity = autoMode ? "1" : "0.5";
+    }
+
+    function startScenario(idx) {
+      scIndex = idx % SCENARIOS.length;
+      scTimer = 0;
+      phase = -1;
+      sparks = [];
+      updateButtons();
+    }
+
+    document.querySelectorAll(".sc-btn").forEach((b) => {
+      b.addEventListener("click", () => { autoMode = false; startScenario(Number(b.dataset.sc)); });
+    });
+    autoBtn.addEventListener("click", () => { autoMode = !autoMode; updateButtons(); });
+    tvBtn.addEventListener("click", () => {
+      document.body.classList.add("tv-mode");
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    });
+    tvExit.addEventListener("click", () => {
+      document.body.classList.remove("tv-mode");
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.body.classList.remove("tv-mode");
+    });
+
+    function onDown(x, y) { dragging = true; lastX = x; lastY = y; }
+    function onMove(x, y) {
+      if (!dragging) return;
+      const dx = x - lastX, dy = y - lastY;
+      rotY += dx * 0.0065;
+      rotX = Math.max(-0.95, Math.min(0.95, rotX + dy * 0.0065));
+      velY = dx * 0.0009;
+      lastX = x; lastY = y;
+    }
+    function onUp() { dragging = false; }
+    canvas.addEventListener("mousedown", (e) => onDown(e.clientX, e.clientY));
+    window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", onUp);
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.65, Math.min(1.65, zoom - e.deltaY * 0.0006));
+    }, { passive: false });
+    canvas.addEventListener("touchstart", (e) => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvas.addEventListener("touchend", onUp);
+
+    function stepFlow() {
+      const sc = SCENARIOS[scIndex];
+      scTimer += 1;
+      const nextPhase = scTimer < 95 ? 0 : scTimer < 185 ? 1 : scTimer < 310 ? 2 : 3;
+      if (nextPhase !== phase) {
+        phase = nextPhase;
+        if (phase === 0) {
+          stageBadge.textContent = "1·IMPULSO";
+          thoughtLine.textContent = sc.prompt;
+          latencyReadout.textContent = "WhatsApp → T-800";
+          fireAxon(sc.source, true, false);
+        } else if (phase === 1) {
+          stageBadge.textContent = "2·SINAPSIS 3D";
+          thoughtLine.textContent = sc.thinking;
+          latencyReadout.textContent = "Corteza T-800";
+          igniteCascade();
+        } else if (phase === 2) {
+          stageBadge.textContent = "3·CONEXIÓN";
+          thoughtLine.textContent = sc.querying;
+          latencyReadout.textContent = sc.targets.map((x) => x.toUpperCase()).join(" + ");
+          sc.targets.forEach((tid) => {
+            fireAxon(tid, false, true);
+            setTimeout(() => fireAxon(tid, true, true), 680);
+          });
+        } else if (phase === 3) {
+          stageBadge.textContent = "4·RESPUESTA";
+          thoughtLine.textContent = sc.reply;
+          latencyReadout.textContent = `Completado · ${sc.ms}`;
+          igniteCascade();
+          fireAxon(sc.source, false, true);
+        }
+      }
+      if (scTimer >= 445) startScenario(autoMode ? scIndex + 1 : scIndex);
+    }
+
+    function drawNebula() {
+      const base = ctx.createLinearGradient(0, 0, W, H);
+      base.addColorStop(0, "#0e0320");
+      base.addColorStop(0.5, "#070112");
+      base.addColorStop(1, "#18040a");
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, W, H);
+
+      const blobs = [
+        { x: W * 0.22, y: H * 0.40, r: Math.max(W, H) * 0.38, c: "rgba(139, 92, 246, 0.22)" },
+        { x: W * 0.34, y: H * 0.72, r: Math.max(W, H) * 0.30, c: "rgba(192, 38, 211, 0.16)" },
+        { x: W * 0.76, y: H * 0.44, r: Math.max(W, H) * 0.36, c: "rgba(225, 29, 72, 0.18)" },
+        { x: W * 0.65, y: H * 0.28, r: Math.max(W, H) * 0.28, c: "rgba(245, 158, 11, 0.14)" },
+        { x: W * 0.50, y: H * 0.50, r: Math.max(W, H) * 0.24, c: "rgba(251, 191, 36, 0.12)" },
+      ];
+      for (const b of blobs) {
+        const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
+        g.addColorStop(0, b.c);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawGlowOrb(x, y, radius, inner, outer) {
+      const g = ctx.createRadialGradient(x, y, 0.5, x, y, radius);
+      g.addColorStop(0, inner);
+      g.addColorStop(0.35, outer);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function render() {
+      t += 0.017;
+      stepFlow();
+      if (!dragging) {
+        rotY += velY;
+        velY += (0.0022 - velY) * 0.025;
+      }
+
+      drawNebula();
+
+      for (const st of STARS) {
+        const p = project(st.x, st.y, st.z);
+        const a = 0.20 + 0.42 * (0.5 + 0.5 * Math.sin(t * 2 + st.tw));
+        ctx.fillStyle = `rgba(243, 232, 255, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, st.r * p.fov * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const proj = NODES.map((n) => {
+        n.energy = Math.max(n.id === "core" ? 0.50 : 0.04, n.energy * 0.968);
+        const br = Math.sin(t * 1.4 + n.phase) * 0.024;
+        return { n, ...project(n.x + br, n.y - br * 0.7, n.z) };
+      });
+
+      const sc = SCENARIOS[scIndex];
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (const e of EDGES) {
+        e.energy *= 0.96;
+        const pa = proj[e.a], pb = proj[e.b];
+        const pc = project(e.cx, e.cy, e.cz);
+        const en = Math.max(e.energy, pa.n.energy * 0.7, pb.n.energy * 0.7);
+        const depth = Math.max(0.14, Math.min(0.88, ((pa.z + pb.z) / 2 + 2.3) / 3.9));
+        if (en > 0.35) {
+          ctx.strokeStyle = `rgba(255, 224, 150, ${(0.28 + en * 0.55).toFixed(2)})`;
+          ctx.lineWidth = 1.2 + en * 1.2;
+        } else if (e.warm) {
+          ctx.strokeStyle = `rgba(235, 92, 115, ${(depth * 0.38).toFixed(2)})`;
+          ctx.lineWidth = 0.9;
+        } else {
+          ctx.strokeStyle = `rgba(168, 85, 247, ${(depth * 0.42).toFixed(2)})`;
+          ctx.lineWidth = 0.95;
+        }
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.quadraticCurveTo(pc.sx, pc.sy, pb.sx, pb.sy);
+        ctx.stroke();
+      }
+
+      for (const [tid, ax] of Object.entries(AXONS)) {
+        const pa = proj[ax.a], pb = proj[ax.b];
+        const pc1 = project(ax.cx, ax.cy, ax.cz);
+        const pc2 = project(ax.cx2, ax.cy2, ax.cz2);
+        const isLit =
+          (phase === 0 && tid === sc.source) ||
+          (phase === 2 && sc.targets.includes(tid)) ||
+          (phase === 3 && tid === sc.source);
+
+        ctx.strokeStyle = isLit ? "rgba(253, 224, 71, 0.82)" : "rgba(192, 132, 252, 0.24)";
+        ctx.lineWidth = isLit ? 2.3 : 1.05;
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.quadraticCurveTo(pc1.sx, pc1.sy, pb.sx, pb.sy);
+        ctx.stroke();
+
+        ctx.strokeStyle = isLit ? "rgba(244, 63, 94, 0.58)" : "rgba(244, 114, 182, 0.14)";
+        ctx.lineWidth = isLit ? 1.4 : 0.75;
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.quadraticCurveTo(pc2.sx, pc2.sy, pb.sx, pb.sy);
+        ctx.stroke();
+      }
+
+      for (const item of proj) {
+        const { n, sx, sy, fov, z } = item;
+        const pulse = 1 + Math.sin(t * 2.5 + n.phase) * 0.12 + n.energy * 0.65;
+        if (n.isSoma) {
+          const isLit =
+            n.id === "core" ||
+            (phase === 0 && n.id === sc.source) ||
+            (phase === 2 && sc.targets.includes(n.id)) ||
+            (phase === 3 && n.id === sc.source);
+          const haloR = (n.id === "core" ? 46 : isLit ? 32 : 21) * fov * (0.95 + n.energy * 0.35);
+          const outer = n.id === "core"
+            ? "rgba(251, 191, 36, 0.66)"
+            : n.kind === "channel"
+              ? "rgba(192, 132, 252, 0.62)"
+              : "rgba(249, 115, 22, 0.60)";
+          drawGlowOrb(sx, sy, haloR, "rgba(255, 251, 235, 0.98)", outer);
+        } else {
+          const r = n.r * fov * pulse * 2.5;
+          const depthA = Math.max(0.18, Math.min(0.92, (z + 2.3) / 3.5));
+          const col = n.energy > 0.35
+            ? `rgba(254, 240, 138, ${depthA.toFixed(2)})`
+            : n.x > 0
+              ? `rgba(251, 113, 133, ${(depthA * 0.74).toFixed(2)})`
+              : `rgba(192, 132, 252, ${(depthA * 0.78).toFixed(2)})`;
+          drawGlowOrb(sx, sy, r * 2.3, "rgba(255, 247, 237, 0.85)", col);
+        }
+      }
+
+      sparks = sparks.filter((s) => s.p <= 1.05);
+      for (const s of sparks) {
+        s.p += s.speed;
+        if (s.p < 0 || s.p > 1) continue;
+        const ax = AXONS[s.targetId];
+        if (!ax) continue;
+        const pa = proj[ax.a], pb = proj[ax.b];
+        const pc = s.alt ? project(ax.cx2, ax.cy2, ax.cz2) : project(ax.cx, ax.cy, ax.cz);
+        const u = s.toCore ? 1 - s.p : s.p;
+        const x = (1 - u) * (1 - u) * pa.sx + 2 * (1 - u) * u * pc.sx + u * u * pb.sx;
+        const y = (1 - u) * (1 - u) * pa.sy + 2 * (1 - u) * u * pc.sy + u * u * pb.sy;
+        drawGlowOrb(x, y, 18, "rgba(255,255,255,1)", s.warm ? "rgba(251,191,36,0.88)" : "rgba(216,180,254,0.88)");
+      }
+
+      ctx.restore();
+
+      for (let i = 0; i < SOMAS.length; i++) {
+        const item = proj[i];
+        const n = item.n;
+        const isLit =
+          n.id === "core" ||
+          (phase === 0 && n.id === sc.source) ||
+          (phase === 2 && sc.targets.includes(n.id)) ||
+          (phase === 3 && n.id === sc.source);
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+        ctx.shadowBlur = 8;
+        ctx.font = n.id === "core"
+          ? "700 15px ui-monospace, SFMono-Regular, Menlo, monospace"
+          : isLit
+            ? "700 13px ui-sans-serif, system-ui, sans-serif"
+            : "500 12px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = n.id === "core" ? "#fef08a" : isLit ? "#fffbeb" : "rgba(233, 213, 255, 0.90)";
+        ctx.fillText(n.label, item.sx, item.sy + (n.id === "core" ? 19 : 14));
+        if (n.sub && (isLit || n.id === "core")) {
+          ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillStyle = "rgba(253, 224, 71, 0.85)";
+          ctx.fillText(n.sub, item.sx, item.sy + (n.id === "core" ? 37 : 30));
+        }
+        ctx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    resize();
+    startScenario(0);
+    window.addEventListener("resize", resize);
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
