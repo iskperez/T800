@@ -352,9 +352,15 @@
   </div>
 
   <script>
-    const DEFAULT_API = "https://prisoner-programmes-originally-overseas.trycloudflare.com";
+    const DEFAULT_API = "https://educational-liability-anatomy-collar.trycloudflare.com";
+    const OLD_DEAD_APIS = new Set(["https://prisoner-programmes-originally-overseas.trycloudflare.com"]);
     const urlParams = new URLSearchParams(window.location.search);
-    let API_BASE = (urlParams.get("api") || localStorage.getItem("t800_api_base") || DEFAULT_API).replace(/\/+$/, "");
+    let savedApi = (localStorage.getItem("t800_api_base") || "").replace(/\/+$/, "");
+    if (OLD_DEAD_APIS.has(savedApi)) {
+      localStorage.removeItem("t800_api_base");
+      savedApi = "";
+    }
+    let API_BASE = (urlParams.get("api") || savedApi || DEFAULT_API).replace(/\/+$/, "");
 
     const canvas = document.getElementById("cosmos");
     const ctx = canvas.getContext("2d");
