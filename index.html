@@ -352,11 +352,12 @@
   </div>
 
   <script>
-    const DEFAULT_API = "https://65b713b7305240.app.lhr.life";
+    const DEFAULT_API = "https://e324638b639dcdd4-170-84-135-25.serveousercontent.com";
     const OLD_DEAD_APIS = new Set([
       "https://prisoner-programmes-originally-overseas.trycloudflare.com",
       "https://educational-liability-anatomy-collar.trycloudflare.com",
       "https://palestinian-usual-cos-provider.trycloudflare.com",
+      "https://65b713b7305240.app.lhr.life",
     ]);
     const urlParams = new URLSearchParams(window.location.search);
     let savedApi = (localStorage.getItem("t800_api_base") || "").replace(/\/+$/, "");
@@ -709,7 +710,7 @@
       lastSeenId = 0;
       setConnState(false, "CONECTANDO...");
       pollLiveSnapshot();
-      pollTimer = setInterval(pollLiveSnapshot, 1200);
+      pollTimer = setInterval(pollLiveSnapshot, 2500);
     }
 
     // Controles UI
