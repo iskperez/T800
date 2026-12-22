@@ -3,33 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>T-800 // Bio-Androide 3D — Estación Holográfica ITEL EN VIVO</title>
+  <title>T-800 // ITEL Neural Matrix — Núcleo Cognitivo 3D en Vivo</title>
   <style>
+    :root {
+      --bg: #020101;
+      --gold: #f5b041;
+      --gold-bright: #fde68a;
+      --amber: #f59e0b;
+      --copper: #b45309;
+      --ivory: #fffbeb;
+      --emerald: #34d399;
+      --crimson: #f87171;
+      --panel: rgba(8, 6, 4, 0.78);
+      --border: rgba(245, 176, 65, 0.24);
+      --border-strong: rgba(253, 230, 138, 0.52);
+      --mono: ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #02050b;
-      color: #f8fafc;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: var(--sans);
       user-select: none;
+      -webkit-font-smoothing: antialiased;
     }
-    canvas {
+
+    /* Capas de renderizado 3D WebGL + HUD vectorial sincronizado */
+    canvas.stage-layer {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       display: block;
     }
-
-    .glass {
-      background: rgba(4, 10, 20, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+    #gl-stage {
+      z-index: 1;
+      cursor: grab;
+    }
+    #gl-stage:active { cursor: grabbing; }
+    #hud-stage {
+      z-index: 2;
+      pointer-events: none;
     }
 
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 230, 138, 0.08);
+    }
+
+    /* Barra superior ejecutiva minimalista */
     .hud-top {
       position: fixed;
       top: 14px;
@@ -41,21 +72,50 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      transition: opacity 0.3s ease;
+      padding: 9px 15px;
+      border-radius: 10px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      gap: 9px;
+      font-family: var(--mono);
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #f87171;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
     }
-    .brand-sub { color: #7dd3fc; font-weight: 500; }
+    .brand-core-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fbbf24 55%, #b45309 100%);
+      box-shadow: 0 0 12px #f59e0b, 0 0 22px rgba(245, 158, 11, 0.65);
+    }
+    .brand-sub {
+      color: rgba(245, 176, 65, 0.68);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+
+    .matrix-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(253, 230, 138, 0.62);
+      padding-left: 10px;
+      border-left: 1px solid rgba(245, 176, 65, 0.22);
+    }
 
     .status-pill {
       display: inline-flex;
@@ -63,212 +123,247 @@
       gap: 7px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .status-pill.live {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.45);
       color: #6ee7b7;
     }
     .status-pill.offline {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
       color: #fcd34d;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 10px currentColor;
-      animation: pulse 1.5s infinite;
+      box-shadow: 0 0 9px currentColor;
+      animation: pulse 1.8s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.5; }
+      50% { transform: scale(1.35); opacity: 0.45; }
     }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .btn {
       appearance: none;
-      border: 1px solid rgba(56, 189, 248, 0.30);
-      background: rgba(8, 18, 34, 0.82);
-      color: #e0f2fe;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      background: rgba(18, 12, 6, 0.78);
+      color: var(--gold-bright);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .btn:hover {
-      border-color: #ef4444;
-      color: #fecaca;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+      border-color: var(--gold-bright);
+      background: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
+    }
+    .btn.primary {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fffbeb;
     }
 
+    /* Panel lateral derecho de telemetría real en vivo */
     .feed-panel {
       position: fixed;
-      top: 72px;
+      top: 70px;
       right: 16px;
       bottom: 66px;
-      width: 310px;
+      width: 318px;
       z-index: 12;
-      border-radius: 12px;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: transform 0.3s ease, opacity 0.3s ease;
+      transition: transform 0.28s ease, opacity 0.28s ease;
     }
-    .feed-header {
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    body.feed-hidden .feed-panel,
+    body.tv-mode .feed-panel {
+      transform: translateX(350px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .feed-head {
+      padding: 11px 13px;
+      border-bottom: 1px solid rgba(245, 176, 65, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
     }
+
+    /* Matriz compacta de 8 lóbulos / subsistemas interactivos */
+    .lobe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(245, 176, 65, 0.14);
+      background: rgba(245, 158, 11, 0.03);
+    }
+    .lobe-chip {
+      appearance: none;
+      text-align: left;
+      background: rgba(14, 10, 5, 0.72);
+      border: 1px solid rgba(245, 176, 65, 0.16);
+      border-radius: 6px;
+      padding: 5px 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: rgba(255, 251, 235, 0.85);
+      font-family: var(--mono);
+      font-size: 10px;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lobe-chip:hover {
+      border-color: rgba(253, 230, 138, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .lobe-chip.hot {
+      border-color: var(--gold-bright);
+      background: rgba(245, 158, 11, 0.22);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+      color: #ffffff;
+    }
+    .lobe-chip .l-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lobe-chip .l-cnt {
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
     .feed-list {
       flex: 1;
       overflow-y: auto;
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 176, 65, 0.35) transparent;
     }
-    .feed-list::-webkit-scrollbar { width: 5px; }
-    .feed-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 4px; }
 
     .ev-item {
+      border-radius: 7px;
       padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(8, 20, 38, 0.80);
-      border-left: 3px solid #38bdf8;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(245, 176, 65, 0.12);
+      border-left: 2.5px solid var(--gold);
       font-size: 12px;
-      line-height: 1.35;
-      animation: fadeIn 0.25s ease;
+      line-height: 1.38;
     }
-    .ev-item.incoming { border-left-color: #10b981; }
-    .ev-item.tool_start { border-left-color: #ef4444; }
-    .ev-item.tool_done { border-left-color: #f59e0b; }
-    .ev-item.reply { border-left-color: #38bdf8; }
-    .ev-item.scheduler { border-left-color: #a855f7; }
-    .ev-item.error { border-left-color: #ef4444; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateX(8px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
+    .ev-item.incoming  { border-left-color: #34d399; }
+    .ev-item.thinking  { border-left-color: #fde68a; }
+    .ev-item.tool_start{ border-left-color: #f59e0b; }
+    .ev-item.tool_done { border-left-color: #fbbf24; }
+    .ev-item.reply     { border-left-color: #ffffff; }
+    .ev-item.scheduler { border-left-color: #fb923c; }
+    .ev-item.error     { border-left-color: #ef4444; }
+
     .ev-top {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: #93c5fd;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(253, 230, 138, 0.62);
       margin-bottom: 3px;
     }
-    .ev-body { color: #f8fafc; word-break: break-word; }
+    .ev-body {
+      color: rgba(255, 251, 235, 0.92);
+      word-break: break-word;
+    }
     .ev-empty {
-      padding: 20px 12px;
-      text-align: center;
-      color: rgba(186, 230, 253, 0.78);
-      font-size: 12px;
-      line-height: 1.5;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: rgba(253, 230, 138, 0.56);
+      padding: 14px 6px;
     }
 
+    /* Barra inferior de estado cognitivo */
     .hud-bottom {
       position: fixed;
-      bottom: 14px;
       left: 16px;
       right: 16px;
-      z-index: 15;
+      bottom: 14px;
+      z-index: 12;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 14px;
-      border-radius: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
       transition: opacity 0.3s ease;
     }
-    .thought-wrap {
+
+    .stage-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
       flex: 1;
-      font-size: 13px;
     }
-    .badge {
-      flex-shrink: 0;
+    .stage-badge {
       padding: 3px 9px;
       border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold-bright);
       font-weight: 700;
-      background: linear-gradient(135deg, #ef4444, #991b1b);
-      color: #ffffff;
-    }
-    .thought-text {
-      color: #e0f2fe;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
       white-space: nowrap;
+    }
+    .thought-line {
+      color: rgba(255, 251, 235, 0.9);
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      white-space: nowrap;
     }
-    .meta {
-      flex-shrink: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #7dd3fc;
+    .stats-meta {
+      color: rgba(253, 230, 138, 0.65);
+      white-space: nowrap;
+      font-size: 11px;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: rgba(2, 6, 14, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      padding: 18px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal-card input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(4, 10, 22, 0.92);
-      color: #f0f9ff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-    }
-
-    body.feed-hidden .feed-panel {
-      transform: translateX(350px);
-      opacity: 0;
-      pointer-events: none;
-    }
+    /* Modo TV / Pantalla NOC */
     body.tv-mode .hud-top,
-    body.tv-mode .hud-bottom,
-    body.tv-mode .feed-panel {
+    body.tv-mode .hud-bottom {
       opacity: 0;
       pointer-events: none;
     }
@@ -281,70 +376,124 @@
     }
     body.tv-mode .tv-exit { display: block; }
 
+    /* Diálogo nativo <dialog> para configurar servidor */
+    dialog.cfg-dialog {
+      margin: auto;
+      width: min(500px, 92vw);
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(10, 7, 4, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--ivory);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+    dialog.cfg-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .cfg-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .cfg-desc {
+      font-size: 12.5px;
+      color: rgba(255, 251, 235, 0.72);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .cfg-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      background: rgba(2, 1, 1, 0.9);
+      color: var(--gold-bright);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .cfg-input:focus { border-color: var(--gold-bright); }
+    .cfg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (max-width: 900px) {
-      .brand-sub { display: none; }
-      .feed-panel { width: calc(100vw - 32px); top: auto; height: 168px; bottom: 64px; }
+      .matrix-meta { display: none; }
+      .feed-panel { width: calc(100vw - 32px); top: auto; height: 42vh; bottom: 68px; }
     }
   </style>
 </head>
-<body class="feed-hidden">
-  <canvas id="stage"></canvas>
+<body>
+  <canvas id="gl-stage" class="stage-layer"></canvas>
+  <canvas id="hud-stage" class="stage-layer"></canvas>
 
   <header class="hud-top glass">
-    <div class="brand">
-      <span>T-800 // CYBERDYNE MODEL 101</span>
-      <span class="brand-sub">· SKYNET OPS ITEL</span>
+    <div class="brand-wrap">
+      <div class="brand">
+        <span class="brand-core-dot"></span>
+        <span>T-800 <span class="brand-sub">// ITEL NEURAL MATRIX</span></span>
+      </div>
       <span id="conn-pill" class="status-pill offline">
-        <span class="dot"></span>
+        <span class="status-dot"></span>
         <span id="conn-label">CONECTANDO...</span>
       </span>
+      <span id="matrix-meta" class="matrix-meta">2,680 NEURONAS · 6,400 SINAPSIS · WEBGL 3D</span>
     </div>
     <div class="controls">
-      <button id="demo-btn" class="btn" title="Disparar escaneo holográfico de prueba">⚡ Escaneo</button>
-      <button id="toggle-feed" class="btn">📡 Feed en vivo</button>
-      <button id="config-btn" class="btn">🔗 Servidor</button>
-      <button id="tv-btn" class="btn">📺 Modo TV</button>
+      <button id="demo-btn" class="btn primary" title="Disparar cascada sináptica en un subsistema">⚡ Impulso</button>
+      <button id="toggle-feed" class="btn">Telemetría</button>
+      <button id="config-btn" class="btn">Servidor</button>
+      <button id="tv-btn" class="btn">Modo TV</button>
     </div>
   </header>
 
-  <aside class="feed-panel glass">
-    <div class="feed-header">
-      <span>⚡ OPERACIONES REALES EN VIVO</span>
+  <button id="tv-exit" class="btn tv-exit">Salir Modo TV (ESC)</button>
+
+  <aside class="feed-panel glass" aria-label="Telemetría en vivo">
+    <div class="feed-head">
+      <span>TELEMETRÍA SINÁPTICA EN VIVO</span>
       <span id="feed-count">0 eventos</span>
     </div>
+    <div id="lobe-grid" class="lobe-grid"></div>
     <div id="feed-list" class="feed-list">
       <div class="ev-empty">
-        T-800 en vigilancia operacional...<br /><br />
-        Envía una consulta por <strong>WhatsApp</strong> o <strong>Telegram</strong> para ver al T-800 activar su escáner óptico rojo y proyectar los datos reales en sus pantallas holográficas.
+        Esperando consultas reales de WhatsApp, Telegram o monitor de campo.<br /><br />
+        Arrastra la esfera con el mouse para rotarla 360° o usa la rueda para hacer zoom en el núcleo.
       </div>
     </div>
   </aside>
 
-  <button id="tv-exit" class="btn tv-exit">Salir Modo TV (ESC)</button>
-
   <footer class="hud-bottom glass">
-    <div class="thought-wrap">
-      <span id="stage-badge" class="badge">SKYNET ONLINE</span>
-      <span id="thought-line" class="thought-text">Enlazando núcleo óptico T-800 con los 6 sistemas de ITEL...</span>
+    <div class="stage-wrap">
+      <span id="stage-badge" class="stage-badge">NÚCLEO EN VIGILIA</span>
+      <span id="thought-line" class="thought-line">Inicializando matriz sináptica 3D de operaciones ITEL...</span>
     </div>
-    <span id="stats-meta" class="meta">Consultas: 0 · Operaciones: 0</span>
+    <div id="stats-meta" class="stats-meta">Consultas reales: 0 · Operaciones: 0</div>
   </footer>
 
-  <div id="cfg-modal" class="modal-backdrop">
-    <div class="modal-card glass">
-      <div style="font-weight:700;font-size:14px;color:#f87171;">🔗 Enlace al Servidor T-800 en Vivo</div>
-      <div style="font-size:12px;color:#bae6fd;line-height:1.45;">
-        URL HTTPS permanente de tu servidor T-800 (ngrok o Raspberry Pi).
-      </div>
-      <input id="api-input" type="url" placeholder="https://..." />
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="cfg-cancel" class="btn">Cancelar</button>
-        <button id="cfg-save" class="btn" style="background:#ef4444;color:#fff;font-weight:700;border-color:#ef4444;">Conectar</button>
-      </div>
+  <dialog id="cfg-modal" class="cfg-dialog">
+    <div class="cfg-title">Enlace de Telemetría T-800</div>
+    <p class="cfg-desc">
+      URL HTTPS del servidor operativo (túnel ngrok permanente o Raspberry Pi). Se guarda localmente en este navegador.
+    </p>
+    <input id="api-input" class="cfg-input" type="url" placeholder="https://amazingly-enduring-landside.ngrok-free.dev" />
+    <div class="cfg-actions">
+      <button id="cfg-cancel" class="btn" type="button">Cancelar</button>
+      <button id="cfg-save" class="btn primary" type="button">Guardar y Conectar</button>
     </div>
-  </div>
+  </dialog>
 
   <script>
+    "use strict";
+
+    // ===================== CONFIGURACIÓN EN VIVO =====================
     const DEFAULT_API = "https://amazingly-enduring-landside.ngrok-free.dev";
     const OLD_DEAD_APIS = new Set([
       "https://prisoner-programmes-originally-overseas.trycloudflare.com",
@@ -353,6 +502,7 @@
       "https://65b713b7305240.app.lhr.life",
       "https://e324638b639dcdd4-170-84-135-25.serveousercontent.com",
     ]);
+
     const urlParams = new URLSearchParams(window.location.search);
     let savedApi = (localStorage.getItem("t800_api_base") || "").replace(/\/+$/, "");
     if (OLD_DEAD_APIS.has(savedApi)) {
@@ -361,166 +511,79 @@
     }
     let API_BASE = (urlParams.get("api") || savedApi || DEFAULT_API).replace(/\/+$/, "");
 
-    const canvas = document.getElementById("stage");
-    const ctx = canvas.getContext("2d");
+    // 8 Lóbulos funcionales 3D sobre la esfera neural (índices 1..8; índice 0 = Núcleo Central)
+    const LOBES = [
+      { idx: 1, id: "whatsapp",    label: "WHATSAPP API",   short: "WhatsApp",    dir: [ 0.72,  0.34,  0.60], last: "Meta Cloud API lista",       litUntil: 0, energy: 0 },
+      { idx: 2, id: "telegram",    label: "TELEGRAM BOTS",  short: "Telegram",    dir: [ 0.68, -0.42,  0.60], last: "4 bots activos",             litUntil: 0, energy: 0 },
+      { idx: 3, id: "adminticket", label: "ADMINTICKET O&M",short: "AdminTicket", dir: [-0.74,  0.32,  0.59], last: "Cuadrillas y averías hoy",   litUntil: 0, energy: 0 },
+      { idx: 4, id: "gpon",        label: "GPON OLT",       short: "GPON OLT",    dir: [-0.84, -0.18, -0.51], last: "4 OLTs · RX dBm en vivo",    litUntil: 0, energy: 0 },
+      { idx: 5, id: "ozmap",       label: "OZMAP 400M",     short: "OZmap 400m",  dir: [ 0.08,  0.88,  0.46], last: "548 NAPs · Radio 400 m",     litUntil: 0, energy: 0 },
+      { idx: 6, id: "traccar",     label: "TRACCAR GPS",    short: "Traccar GPS", dir: [-0.46, -0.82,  0.34], last: "22 unidades GPS en vivo",    litUntil: 0, energy: 0 },
+      { idx: 7, id: "nioa",        label: "NIOA SLA N+3",   short: "NIOA N+3",    dir: [-0.36,  0.68, -0.64], last: "Survey · SLA N+3",           litUntil: 0, energy: 0 },
+      { idx: 8, id: "bodega",      label: "BODEGA DB",      short: "Bodega DB",   dir: [ 0.66, -0.30, -0.69], last: "Inventario y pedidos",       litUntil: 0, energy: 0 },
+    ];
+    // Normalizar vectores de dirección de cada lóbulo
+    for (const l of LOBES) {
+      const m = Math.hypot(l.dir[0], l.dir[1], l.dir[2]) || 1;
+      l.dir = [l.dir[0] / m, l.dir[1] / m, l.dir[2] / m];
+    }
+    const LOBE_BY_ID = Object.fromEntries(LOBES.map((l) => [l.id, l]));
+
+    // DOM refs
+    const glCanvas = document.getElementById("gl-stage");
+    const hudCanvas = document.getElementById("hud-stage");
+    const hud = hudCanvas.getContext("2d");
     const connPill = document.getElementById("conn-pill");
     const connLabel = document.getElementById("conn-label");
+    const matrixMeta = document.getElementById("matrix-meta");
+    const lobeGrid = document.getElementById("lobe-grid");
     const feedList = document.getElementById("feed-list");
     const feedCount = document.getElementById("feed-count");
     const stageBadge = document.getElementById("stage-badge");
     const thoughtLine = document.getElementById("thought-line");
     const statsMeta = document.getElementById("stats-meta");
 
-    // Cargar render 3D fotorrealista del Bio-Androide T-800
-    const androidImg = new Image();
-    let imgReady = false;
-    androidImg.onload = () => { imgReady = true; };
-    androidImg.src = "t800_android.jpg";
-
-    // Puntos anatómicos exactos normalizados sobre t800_android.jpg (16:9)
-    const ANCHORS = {
-      eye:       { u: 0.478, v: 0.402 },
-      leftHand:  { u: 0.390, v: 0.742 },
-      rightHand: { u: 0.612, v: 0.746 },
-      console:   { u: 0.500, v: 0.835 },
-    };
-
-    // 6 Pantallas Holográficas 3D posicionadas en el espacio oscuro alrededor del T-800 (sin tapar su rostro)
-    const SCREENS = [
-      { id: "gpon",        title: "GPON OLT",       tag: "OPTICA",  u: 0.21, v: 0.24, skew:  0.11, accent: "#f87171", hand: "leftHand",  lastText: "4 OLTs · RX dBm en vivo",   litUntil: 0 },
-      { id: "adminticket", title: "ADMINTICKET",    tag: "O&M",     u: 0.15, v: 0.48, skew:  0.15, accent: "#38bdf8", hand: "leftHand",  lastText: "Cuadrillas y averías hoy",  litUntil: 0 },
-      { id: "whatsapp",    title: "WHATSAPP / TG",  tag: "CANAL",   u: 0.19, v: 0.72, skew:  0.12, accent: "#10b981", hand: "leftHand",  lastText: "Meta API + 4 Bots en vivo", litUntil: 0 },
-      { id: "ozmap",       title: "OZMAP 400M",     tag: "FTTH",    u: 0.79, v: 0.24, skew: -0.11, accent: "#fbbf24", hand: "rightHand", lastText: "548 NAPs · Radio 400 m",    litUntil: 0 },
-      { id: "traccar",     title: "TRACCAR GPS",    tag: "FLOTA",   u: 0.85, v: 0.48, skew: -0.15, accent: "#22d3ee", hand: "rightHand", lastText: "22 unidades GPS en vivo",   litUntil: 0 },
-      { id: "nioa",        title: "NIOA · BODEGA",  tag: "SLA N+3", u: 0.81, v: 0.72, skew: -0.12, accent: "#c084fc", hand: "rightHand", lastText: "Survey · SLA N+3 · Stock",  litUntil: 0 },
-    ];
-    const SCREEN_MAP = Object.fromEntries(SCREENS.map((s) => [s.id, s]));
-
-    function resolveScreen(sysId) {
-      if (sysId === "telegram") return SCREEN_MAP["whatsapp"];
-      if (sysId === "bodega") return SCREEN_MAP["nioa"];
-      return SCREEN_MAP[sysId] || SCREEN_MAP["adminticket"];
+    // Construir chips interactivos de lóbulos en el panel derecho
+    const lobeChipEls = {};
+    for (const l of LOBES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lobe-chip";
+      btn.innerHTML = `<span class="l-name">${l.short}</span><span class="l-cnt" data-cnt="${l.id}">0</span>`;
+      btn.addEventListener("click", () => {
+        fireNeuralCascade("core", l.id, `Diagnóstico sináptico manual en ${l.label}`, `LÓBULO ${l.short.toUpperCase()}`);
+      });
+      lobeGrid.appendChild(btn);
+      lobeChipEls[l.id] = btn;
     }
 
-    let W = window.innerWidth, H = window.innerHeight, DPR = 1;
-    let t = 0;
-    let mouseNX = 0, mouseNY = 0, smoothMX = 0, smoothMY = 0;
-    let workIntensity = 0;
-    let laserTargetId = null;
-    let laserUntil = 0;
-    let pulses = [];
-    let holoKeys = Array.from({ length: 18 }, (_, i) => ({ phase: i * 0.6, active: 0 }));
-
-    const DUST = Array.from({ length: 85 }, (_, i) => ({
-      x: Math.random(), y: Math.random(),
-      vy: 0.00022 + Math.random() * 0.0005,
-      r: 0.7 + Math.random() * 1.5,
-      red: i % 4 === 0,
-      ph: Math.random() * Math.PI * 2,
-    }));
-
+    // ===================== ESTADO DE TELEMETRÍA =====================
+    let coreEnergy = 0.25;
     let liveStats = { total_queries: 0, total_tool_calls: 0 };
     let eventItems = [];
     let lastSeenId = 0;
     let pollTimer = null;
     let isFirstSync = true;
-
-    function resize() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = W * DPR;
-      canvas.height = H * DPR;
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-
-    // Mapeo cover exacto del render 3D para que los puntos anatómicos (ojo, manos, consola) queden clavados al píxel
-    function getImageBox() {
-      const iw = imgReady ? androidImg.naturalWidth : 16;
-      const ih = imgReady ? androidImg.naturalHeight : 9;
-      const imgAspect = iw / ih;
-      const winAspect = W / Math.max(1, H);
-      const breatheScale = 1.02 + Math.sin(t * 1.5) * 0.006;
-
-      let dw, dh;
-      if (winAspect > imgAspect) {
-        dw = W * breatheScale;
-        dh = dw / imgAspect;
-      } else {
-        dh = H * breatheScale;
-        dw = dh * imgAspect;
-      }
-      const dx = (W - dw) / 2 - smoothMX * 14;
-      const dy = (H - dh) / 2 - smoothMY * 9 + Math.sin(t * 1.5) * 2.5;
-      return { dx, dy, dw, dh };
-    }
-
-    function anchorPx(box, key) {
-      const a = ANCHORS[key];
-      return { x: box.dx + a.u * box.dw, y: box.dy + a.v * box.dh };
-    }
-
-    function getScreenRects() {
-      const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
-      const rightEdge = feedOpen ? W - 332 : W - 16;
-      const leftMargin = 16;
-      const usableW = Math.max(300, rightEdge - leftMargin);
-
-      const baseW = Math.max(132, Math.min(220, usableW * 0.175));
-      const baseH = Math.max(82, Math.min(126, H * 0.16));
-
-      return SCREENS.map((s) => {
-        const isRight = s.u > 0.5;
-        let x;
-        if (feedOpen && isRight) {
-          // Compacta elegantemente la columna derecha si el feed lateral está abierto
-          x = leftMargin + usableW * (s.u - 0.05);
-        } else {
-          x = leftMargin + usableW * s.u;
-        }
-        x += smoothMX * 22;
-        const y = H * s.v + Math.sin(t * 1.45 + s.u * 6 + s.v * 4) * 5 + smoothMY * 14;
-        return { screen: s, x, y, w: baseW, h: baseH, skew: s.skew };
-      });
-    }
-
-    function activateScreen(sysId, summaryText, badgeText) {
-      const scr = resolveScreen(sysId);
-      if (!scr) return;
-      const now = performance.now();
-      scr.litUntil = now + 4600;
-      if (summaryText) scr.lastText = summaryText.slice(0, 44);
-      laserTargetId = scr.id;
-      laserUntil = now + 2600;
-      workIntensity = 1.0;
-
-      // Ilumina teclas holográficas flotantes frente a las manos del T-800
-      for (const k of holoKeys) if (Math.random() < 0.65) k.active = 1.0;
-
-      // Dispara pulsos de energía desde la mano cibernética hacia la pantalla holográfica
-      for (let i = 0; i < 7; i++) {
-        pulses.push({
-          screenId: scr.id,
-          hand: scr.hand,
-          p: -i * 0.09,
-          speed: 0.032,
-          color: scr.accent,
-        });
-      }
-
-      if (badgeText) stageBadge.textContent = badgeText;
-      if (summaryText) thoughtLine.textContent = summaryText;
-    }
+    let activeCallout = { lobeId: null, text: "", meta: "", until: 0 };
 
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    function setConnState(isLive, text) {
+      connPill.className = "status-pill " + (isLive ? "live" : "offline");
+      connLabel.textContent = text;
+    }
+
     function renderFeed() {
       feedCount.textContent = `${eventItems.length} eventos`;
       statsMeta.textContent = `Consultas reales: ${liveStats.total_queries || 0} · Operaciones: ${liveStats.total_tool_calls || 0}`;
+      for (const l of LOBES) {
+        const el = lobeChipEls[l.id]?.querySelector("[data-cnt]");
+        if (el) el.textContent = String(liveStats[l.id] || 0);
+      }
       if (!eventItems.length) return;
-      feedList.innerHTML = eventItems.slice(0, 30).map((ev) => {
+      feedList.innerHTML = eventItems.slice(0, 32).map((ev) => {
         const cls = ev.status === "error" ? "error" : (ev.type || "");
         const route = `${(ev.source || "core").toUpperCase()} → ${(ev.target || "core").toUpperCase()}`;
         const lat = ev.latency_ms != null ? ` · ${ev.latency_ms}ms` : "";
@@ -531,31 +594,1009 @@
       }).join("");
     }
 
-    function setConnState(isLive, text) {
-      connPill.className = "status-pill " + (isLive ? "live" : "offline");
-      connLabel.textContent = text;
+    // ===================== GENERACIÓN DE RED NEURONAL 3D COMPLEX (ESTILO J.A.R.V.I.S.) =====================
+    // Semilla determinista para estructura orgánica reproducible y equilibrada
+    let rngState = 20260800;
+    function rand() {
+      rngState = (rngState * 1664525 + 1013904223) >>> 0;
+      return rngState / 4294967296;
+    }
+    function randSigned() { return rand() * 2 - 1; }
+    function randomUnitVec() {
+      const u = rand() * 2 - 1;
+      const phi = rand() * Math.PI * 2;
+      const s = Math.sqrt(Math.max(0, 1 - u * u));
+      return [s * Math.cos(phi), u, s * Math.sin(phi)];
     }
 
+    const nodes = [];          // { x, y, z, lobe, size, phase, radial }
+    const lobeNodeLists = Array.from({ length: 9 }, () => []);
+    const edges = [];          // [a, b, lobe, weight]
+
+    function addNode(x, y, z, lobe, size, radial) {
+      const idx = nodes.length;
+      nodes.push({ x, y, z, lobe, size, phase: rand() * Math.PI * 2, radial });
+      lobeNodeLists[lobe].push(idx);
+      return idx;
+    }
+
+    // 1. Núcleo central incandescente (420 neuronas densas en 3 sub-núcleos orgánicos)
+    const coreHubs = [
+      [0, 0, 0],
+      [0.14, 0.08, 0.06],
+      [-0.13, -0.07, 0.09],
+      [0.04, -0.12, -0.11],
+    ];
+    for (let i = 0; i < 420; i++) {
+      const hub = coreHubs[i % coreHubs.length];
+      const v = randomUnitVec();
+      const r = Math.pow(rand(), 0.58) * (i < 160 ? 0.24 : 0.37);
+      addNode(
+        hub[0] * 0.65 + v[0] * r,
+        hub[1] * 0.65 + v[1] * r,
+        hub[2] * 0.65 + v[2] * r,
+        0,
+        1.5 + rand() * 2.4,
+        Math.min(1, r / 0.37) * 0.35
+      );
+    }
+
+    // 2. 8 Lóbulos corticales funcionales (215 neuronas agrupadas en ganglios por lóbulo = 1,720 neuronas)
+    for (const l of LOBES) {
+      // Crear 4 micro-ganglios por cada lóbulo para dar esa textura orgánica de cúmulos dorados
+      const baseDist = 0.72;
+      const subClusters = [];
+      for (let c = 0; c < 4; c++) {
+        const j = randomUnitVec();
+        const spread = c === 0 ? 0.0 : 0.26;
+        const cx = l.dir[0] * baseDist + j[0] * spread;
+        const cy = l.dir[1] * baseDist + j[1] * spread;
+        const cz = l.dir[2] * baseDist + j[2] * spread;
+        const cm = Math.hypot(cx, cy, cz) || 1;
+        const shellR = 0.58 + rand() * 0.34;
+        subClusters.push([(cx / cm) * shellR, (cy / cm) * shellR, (cz / cm) * shellR]);
+      }
+
+      for (let i = 0; i < 215; i++) {
+        const sc = subClusters[i % subClusters.length];
+        const v = randomUnitVec();
+        // Mezcla de cúmulos cerrados + ramas alargadas hacia el exterior
+        const localR = i % 5 === 0 ? (0.14 + rand() * 0.24) : (Math.pow(rand(), 0.7) * 0.16);
+        let nx = sc[0] + v[0] * localR;
+        let ny = sc[1] + v[1] * localR;
+        let nz = sc[2] + v[2] * localR;
+        // Mantener forma esférica armónica (r entre 0.38 y 1.04)
+        const dist = Math.hypot(nx, ny, nz) || 1;
+        const clamped = Math.max(0.38, Math.min(1.04, dist));
+        nx = (nx / dist) * clamped;
+        ny = (ny / dist) * clamped;
+        nz = (nz / dist) * clamped;
+        addNode(nx, ny, nz, l.idx, 1.15 + rand() * 2.1, clamped);
+      }
+    }
+
+    // 3. Corona exterior y puntales radiales (540 neuronas en filamentos periféricos tipo J.A.R.V.I.S.)
+    for (let i = 0; i < 540; i++) {
+      const v = randomUnitVec();
+      const shellR = 0.88 + rand() * 0.19;
+      const x = v[0] * shellR;
+      const y = v[1] * shellR;
+      const z = v[2] * shellR;
+      // Asociar al lóbulo más cercano por producto punto
+      let bestLobe = 1, bestDot = -2;
+      for (const l of LOBES) {
+        const d = v[0] * l.dir[0] + v[1] * l.dir[1] + v[2] * l.dir[2];
+        if (d > bestDot) { bestDot = d; bestLobe = l.idx; }
+      }
+      addNode(x, y, z, bestLobe, 0.95 + rand() * 1.65, shellR);
+    }
+
+    // Construir miles de conexiones sinápticas reales en 3D
+    const edgeSet = new Set();
+    function addEdge(a, b, lobe, weight) {
+      if (a === b) return;
+      const lo = a < b ? a : b;
+      const hi = a < b ? b : a;
+      const key = lo * 10000 + hi;
+      if (edgeSet.has(key)) return;
+      edgeSet.add(key);
+      edges.push([a, b, lobe, weight]);
+    }
+
+    // A) Sinapsis locales densas dentro del núcleo y cada lóbulo (vecinos cercanos en 3D)
+    for (let lobe = 0; lobe <= 8; lobe++) {
+      const list = lobeNodeLists[lobe];
+      const maxLinks = lobe === 0 ? 4 : 3;
+      const maxDistSq = lobe === 0 ? 0.045 : 0.058;
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        const na = nodes[a];
+        let linked = 0;
+        // Ventana local + muestreo cercano para alta velocidad y densidad orgánica
+        for (let step = 1; step < list.length && linked < maxLinks; step++) {
+          const b = list[(i + step * 7) % list.length];
+          const nb = nodes[b];
+          const dx = na.x - nb.x, dy = na.y - nb.y, dz = na.z - nb.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < maxDistSq) {
+            addEdge(a, b, lobe, lobe === 0 ? 0.95 : 0.72);
+            linked++;
+          }
+        }
+      }
+    }
+
+    // B) Troncales radiales tálamo-corticales (del núcleo central hacia cada lóbulo y la corona exterior)
+    const coreList = lobeNodeLists[0];
+    const radialTrunks = Array.from({ length: 9 }, () => []); // listas de aristas para pulsos en vivo
+    for (let lobe = 1; lobe <= 8; lobe++) {
+      const list = lobeNodeLists[lobe];
+      for (let k = 0; k < 44; k++) {
+        const a = coreList[Math.floor(rand() * coreList.length)];
+        const b = list[Math.floor(rand() * list.length)];
+        const eIdx = edges.length;
+        addEdge(a, b, lobe, 0.56);
+        if (edges.length > eIdx) radialTrunks[lobe].push(eIdx);
+      }
+    }
+
+    // C) Puentes cortico-corticales entre lóbulos vecinos en la cáscara externa (apariencia de malla esférica densa)
+    for (let i = 0; i < 650; i++) {
+      const a = 420 + Math.floor(rand() * (nodes.length - 420));
+      const na = nodes[a];
+      let bestB = -1, bestD2 = 0.14;
+      for (let tries = 0; tries < 28; tries++) {
+        const b = 420 + Math.floor(rand() * (nodes.length - 420));
+        if (nodes[b].lobe === na.lobe) continue;
+        const dx = na.x - nodes[b].x, dy = na.y - nodes[b].y, dz = na.z - nodes[b].z;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < bestD2) { bestD2 = d2; bestB = b; }
+      }
+      if (bestB !== -1) addEdge(a, bestB, na.lobe, 0.45);
+    }
+
+    // D) Filamentos curvos orgánicos 3D (arcos dorados envolviendo el núcleo y conectando lóbulos como J.A.R.V.I.S.)
+    const arcVerts = [];
+    for (let i = 0; i < 72; i++) {
+      const lA = LOBES[i % LOBES.length];
+      const lB = LOBES[(i + 1 + (i % 3)) % LOBES.length];
+      const rMid = 0.22 + rand() * 0.72;
+      const jitter = randomUnitVec();
+      const p0 = [lA.dir[0] * (0.45 + rand() * 0.48), lA.dir[1] * (0.45 + rand() * 0.48), lA.dir[2] * (0.45 + rand() * 0.48)];
+      const p2 = [lB.dir[0] * (0.45 + rand() * 0.48), lB.dir[1] * (0.45 + rand() * 0.48), lB.dir[2] * (0.45 + rand() * 0.48)];
+      const p1 = [
+        (p0[0] + p2[0]) * 0.5 + jitter[0] * rMid * 0.55,
+        (p0[1] + p2[1]) * 0.5 + jitter[1] * rMid * 0.55,
+        (p0[2] + p2[2]) * 0.5 + jitter[2] * rMid * 0.55,
+      ];
+      const steps = 16;
+      const alpha = 0.22 + rand() * 0.32;
+      for (let s = 0; s < steps; s++) {
+        const u0 = s / steps, u1 = (s + 1) / steps;
+        const evalQ = (u) => {
+          const m = 1 - u;
+          return [
+            m * m * p0[0] + 2 * m * u * p1[0] + u * u * p2[0],
+            m * m * p0[1] + 2 * m * u * p1[1] + u * u * p2[1],
+            m * m * p0[2] + 2 * m * u * p1[2] + u * u * p2[2],
+          ];
+        };
+        const q0 = evalQ(u0), q1 = evalQ(u1);
+        const fade0 = Math.sin(u0 * Math.PI) * 0.65 + 0.35;
+        const fade1 = Math.sin(u1 * Math.PI) * 0.65 + 0.35;
+        arcVerts.push(q0[0], q0[1], q0[2], alpha * fade0);
+        arcVerts.push(q1[0], q1[1], q1[2], alpha * fade1);
+      }
+    }
+
+    // E) Puntales radiales cortos en la periferia (silueta técnica tipo J.A.R.V.I.S.)
+    const strutVerts = [...arcVerts];
+    for (let i = 0; i < 180; i++) {
+      const v = randomUnitVec();
+      const r0 = 0.84 + rand() * 0.14;
+      const r1 = r0 + 0.08 + rand() * 0.15;
+      const alpha = 0.28 + rand() * 0.45;
+      strutVerts.push(v[0] * r0, v[1] * r0, v[2] * r0, alpha);
+      strutVerts.push(v[0] * r1, v[1] * r1, v[2] * r1, alpha * 0.2);
+    }
+
+    // Actualizar contador exacto en el HUD superior
+    const totalSynapses = edges.length + Math.floor(strutVerts.length / 8);
+    matrixMeta.textContent = `${nodes.length.toLocaleString("en-US")} NEURONAS · ${totalSynapses.toLocaleString("en-US")} CONEXIONES · WEBGL 3D`;
+
+    // ===================== ANILLOS GIROSCÓPICOS 3D (HOLOGRÁFICOS) =====================
+    function buildRingSegments(radius, segments, tiltX, tiltY, gapEvery, gapLen, alphaBase) {
+      const out = [];
+      const cx = Math.cos(tiltX), sx = Math.sin(tiltX);
+      const cy = Math.cos(tiltY), sy = Math.sin(tiltY);
+      for (let i = 0; i < segments; i++) {
+        if (gapEvery > 0 && (i % gapEvery) < gapLen) continue;
+        const a0 = (i / segments) * Math.PI * 2;
+        const a1 = ((i + 1) / segments) * Math.PI * 2;
+        const pts = [a0, a1].map((a) => {
+          let x = Math.cos(a) * radius;
+          let y = 0;
+          let z = Math.sin(a) * radius;
+          // Rotar X
+          const y1 = y * cx - z * sx;
+          const z1 = y * sx + z * cx;
+          // Rotar Y
+          const x2 = x * cy + z1 * sy;
+          const z2 = -x * sy + z1 * cy;
+          return [x2, y1, z2];
+        });
+        out.push(pts[0][0], pts[0][1], pts[0][2], alphaBase);
+        out.push(pts[1][0], pts[1][1], pts[1][2], alphaBase);
+        // Marcas de calibración radiales cada cierto segmento
+        if (i % 6 === 0) {
+          const tick = 1.032;
+          out.push(pts[0][0], pts[0][1], pts[0][2], alphaBase * 1.1);
+          out.push(pts[0][0] * tick, pts[0][1] * tick, pts[0][2] * tick, alphaBase * 0.25);
+        }
+      }
+      return new Float32Array(out);
+    }
+
+    const ringSpecs = [
+      { data: buildRingSegments(1.16, 180,  0.42,  0.25, 18, 4, 0.34), speedY:  0.14, speedX:  0.04 },
+      { data: buildRingSegments(1.24, 210, -0.68,  0.55, 24, 7, 0.24), speedY: -0.10, speedX:  0.05 },
+      { data: buildRingSegments(1.31, 160,  1.15, -0.35, 20, 9, 0.18), speedY:  0.07, speedX: -0.04 },
+      { data: buildRingSegments(0.50, 110,  0.95,  0.80, 14, 4, 0.30), speedY: -0.26, speedX:  0.11 },
+    ];
+
+    // ===================== SISTEMA DE PULSOS SINÁPTICOS EN VIVO (480 PARTÍCULAS 3D) =====================
+    const MAX_PULSES = 480;
+    const pulses = [];
+    for (let i = 0; i < MAX_PULSES; i++) {
+      const eIdx = Math.floor(rand() * edges.length);
+      pulses.push({
+        edgeIdx: eIdx,
+        t: rand(),
+        speed: 0.006 + rand() * 0.015,
+        dir: rand() < 0.5 ? 1 : -1,
+        hot: 0.0, // 0 = actividad basal dorada, 1 = cascada real incandescente blanca-dorada
+        size: 3.5 + rand() * 3.5,
+      });
+    }
+    let pulseCursor = 0;
+
+    function spawnCascadeOnLobe(lobeIdx, count, dir) {
+      const list = radialTrunks[lobeIdx];
+      // Filtrar también aristas internas de ese lóbulo
+      for (let i = 0; i < count; i++) {
+        const p = pulses[pulseCursor++ % MAX_PULSES];
+        if (i < count * 0.55 && list && list.length) {
+          p.edgeIdx = list[Math.floor(rand() * list.length)];
+        } else {
+          // Buscar una arista del lóbulo
+          let picked = Math.floor(rand() * edges.length);
+          for (let tries = 0; tries < 18; tries++) {
+            const cand = Math.floor(rand() * edges.length);
+            if (edges[cand][2] === lobeIdx) { picked = cand; break; }
+          }
+          p.edgeIdx = picked;
+        }
+        p.t = dir > 0 ? (rand() * 0.25) : (1.0 - rand() * 0.25);
+        p.dir = dir;
+        p.speed = 0.018 + rand() * 0.028;
+        p.hot = 1.0;
+        p.size = 6.5 + rand() * 5.5;
+      }
+    }
+
+    function fireNeuralCascade(sourceId, targetId, summary, badgeText, latencyMs) {
+      const now = performance.now();
+      coreEnergy = Math.min(1.6, coreEnergy + 0.85);
+
+      const srcLobe = LOBE_BY_ID[sourceId];
+      const dstLobe = LOBE_BY_ID[targetId];
+      const focusLobe = dstLobe || srcLobe;
+
+      if (srcLobe) {
+        srcLobe.energy = 1.25;
+        srcLobe.litUntil = now + 4500;
+        if (summary) srcLobe.last = summary.slice(0, 48);
+        spawnCascadeOnLobe(srcLobe.idx, 36, -1); // hacia el núcleo
+      }
+      if (dstLobe) {
+        dstLobe.energy = 1.45;
+        dstLobe.litUntil = now + 5200;
+        if (summary) dstLobe.last = summary.slice(0, 48);
+        spawnCascadeOnLobe(dstLobe.idx, 54, 1);  // desde el núcleo al lóbulo objetivo
+      }
+      if (!srcLobe && !dstLobe) {
+        // Pulso cognitivo puro en el núcleo
+        for (let k = 1; k <= 8; k++) spawnCascadeOnLobe(k, 8, 1);
+      }
+
+      if (focusLobe) {
+        activeCallout = {
+          lobeId: focusLobe.id,
+          text: summary ? summary.slice(0, 56) : focusLobe.last,
+          meta: latencyMs != null ? `${focusLobe.label} · ${latencyMs} ms` : focusLobe.label,
+          until: now + 5200,
+        };
+      }
+      if (badgeText) stageBadge.textContent = badgeText;
+      if (summary) thoughtLine.textContent = summary;
+    }
+
+    // ===================== MOTOR WEBGL 3D PURO (CERO DEPENDENCIAS EXTERNAS) =====================
+    const gl = glCanvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" });
+    if (!gl) {
+      thoughtLine.textContent = "WebGL no disponible en este navegador.";
+    }
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error("Shader error:", gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    function createProgram(vsSrc, fsSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.error("Program link error:", gl.getProgramInfoLog(p));
+      }
+      return p;
+    }
+
+    // Función GLSL segura en WebGL1 (sin indexado dinámico de arreglos) para leer energía de los 9 lóbulos
+    const LOBE_ENERGY_GLSL = `
+      uniform vec3 uE0; // core, lobe1, lobe2
+      uniform vec3 uE1; // lobe3, lobe4, lobe5
+      uniform vec3 uE2; // lobe6, lobe7, lobe8
+      float getLobeEnergy(float id) {
+        if (id < 0.5) return uE0.x;
+        if (id < 1.5) return uE0.y;
+        if (id < 2.5) return uE0.z;
+        if (id < 3.5) return uE1.x;
+        if (id < 4.5) return uE1.y;
+        if (id < 5.5) return uE1.z;
+        if (id < 6.5) return uE2.x;
+        if (id < 7.5) return uE2.y;
+        return uE2.z;
+      }
+    `;
+
+    // 1) Shader para miles de conexiones sinápticas (GL_LINES)
+    const edgeProg = createProgram(`
+      precision highp float;
+      attribute vec3 aPos;
+      attribute float aLobe;
+      attribute float aWeight;
+      uniform mat4 uMVP;
+      uniform float uTime;
+      ${LOBE_ENERGY_GLSL}
+      varying float vHeat;
+      varying float vAlpha;
+      void main() {
+        float breathe = 1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.5);
+        vec4 clip = uMVP * vec4(aPos * breathe, 1.0);
+        gl_Position = clip;
+        float e = getLobeEnergy(aLobe);
+        float coreDist = length(aPos);
+        float wave = 0.5 + 0.5 * sin(uTime * 2.2 - coreDist * 5.0 + aLobe * 0.9);
+        vHeat = clamp(0.18 + (1.0 - coreDist) * 0.48 + e * 0.72 + wave * 0.14, 0.0, 1.3);
+        float depthFade = clamp(1.65 - clip.w * 0.28, 0.20, 1.0);
+        vAlpha = aWeight * (0.17 + e * 0.46 + (1.0 - min(coreDist, 1.0)) * 0.18) * depthFade;
+      }
+    `, `
+      precision highp float;
+      varying float vHeat;
+      varying float vAlpha;
+      void main() {
+        vec3 copper = vec3(0.76, 0.30, 0.04);
+        vec3 gold   = vec3(1.00, 0.68, 0.18);
+        vec3 ivory  = vec3(1.00, 0.96, 0.84);
+        vec3 col = mix(copper, gold, clamp(vHeat, 0.0, 1.0));
+        col = mix(col, ivory, clamp((vHeat - 0.68) * 1.6, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(vAlpha, 0.0, 0.92));
+      }
+    `);
+
+    // 2) Shader para neuronas 3D con brillo radial gaussiano incandescente (GL_POINTS)
+    const nodeProg = createProgram(`
+      precision highp float;
+      attribute vec3 aPos;
+      attribute float aLobe;
+      attribute float aSize;
+      attribute float aPhase;
+      uniform mat4 uMVP;
+      uniform float uTime;
+      uniform float uDpr;
+      ${LOBE_ENERGY_GLSL}
+      varying float vHeat;
+      varying float vAlpha;
+      void main() {
+        float breathe = 1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.5);
+        vec4 clip = uMVP * vec4(aPos * breathe, 1.0);
+        gl_Position = clip;
+        float e = getLobeEnergy(aLobe);
+        float twinkle = 0.65 + 0.35 * sin(uTime * 2.8 + aPhase);
+        float coreDist = length(aPos);
+        float persp = 3.2 / max(0.8, clip.w);
+        gl_PointSize = clamp((aSize * (1.0 + e * 0.95) * (0.85 + 0.3 * twinkle)) * persp * uDpr * 2.2, 1.5, 36.0);
+        vHeat = clamp(0.28 + (1.0 - min(coreDist, 1.0)) * 0.62 + e * 0.78 + twinkle * 0.12, 0.0, 1.4);
+        vAlpha = clamp((0.38 + e * 0.55) * (0.72 + 0.28 * twinkle), 0.12, 1.0);
+      }
+    `, `
+      precision highp float;
+      varying float vHeat;
+      varying float vAlpha;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv) * 2.0;
+        if (d > 1.0) discard;
+        float halo = exp(-d * d * 4.8);
+        float core = exp(-d * d * 18.0);
+        vec3 amber = vec3(0.95, 0.46, 0.07);
+        vec3 gold  = vec3(1.00, 0.78, 0.30);
+        vec3 white = vec3(1.00, 0.98, 0.90);
+        vec3 col = mix(amber, gold, clamp(vHeat, 0.0, 1.0));
+        col = mix(col, white, clamp(core * 0.85 + (vHeat - 0.72) * 1.1, 0.0, 1.0));
+        gl_FragColor = vec4(col, (halo * 0.72 + core * 0.65) * vAlpha);
+      }
+    `);
+
+    // 3) Shader para pulsos sinápticos vivos + sprites volumétricos del núcleo (GL_POINTS)
+    const sparkProg = createProgram(`
+      precision highp float;
+      attribute vec3 aPos;
+      attribute float aSize;
+      attribute float aHot;
+      uniform mat4 uMVP;
+      uniform float uDpr;
+      varying float vHot;
+      void main() {
+        vec4 clip = uMVP * vec4(aPos, 1.0);
+        gl_Position = clip;
+        float persp = 3.2 / max(0.8, clip.w);
+        gl_PointSize = clamp(aSize * persp * uDpr * 2.4, 2.0, 160.0);
+        vHot = aHot;
+      }
+    `, `
+      precision highp float;
+      varying float vHot;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv) * 2.0;
+        if (d > 1.0) discard;
+        // vHot < 0 indica halo volumétrico suave del núcleo J.A.R.V.I.S.
+        if (vHot < 0.0) {
+          float g = exp(-d * d * 3.4);
+          float intensity = -vHot;
+          vec3 col = mix(vec3(0.95, 0.45, 0.05), vec3(1.0, 0.92, 0.68), g);
+          gl_FragColor = vec4(col, g * intensity);
+          return;
+        }
+        float halo = exp(-d * d * 4.5);
+        float pin  = exp(-d * d * 22.0);
+        vec3 gold  = vec3(1.0, 0.68, 0.16);
+        vec3 white = vec3(1.0, 0.98, 0.92);
+        vec3 col = mix(gold, white, clamp(vHot * 0.75 + pin * 0.75, 0.0, 1.0));
+        gl_FragColor = vec4(col, (halo * 0.65 + pin * 0.9) * (0.45 + vHot * 0.55));
+      }
+    `);
+
+    // 4) Shader para anillos giroscópicos 3D y puntales radiales (GL_LINES)
+    const ringProg = createProgram(`
+      precision highp float;
+      attribute vec3 aPos;
+      attribute float aAlpha;
+      uniform mat4 uMVP;
+      varying float vAlpha;
+      void main() {
+        gl_Position = uMVP * vec4(aPos, 1.0);
+        vAlpha = aAlpha;
+      }
+    `, `
+      precision highp float;
+      uniform vec3 uColor;
+      varying float vAlpha;
+      void main() {
+        gl_FragColor = vec4(uColor, vAlpha);
+      }
+    `);
+
+    // Subir geometría estática de aristas y neuronas a la GPU una sola vez
+    const edgeBufData = new Float32Array(edges.length * 2 * 5);
+    for (let i = 0; i < edges.length; i++) {
+      const [a, b, lobe, w] = edges[i];
+      const na = nodes[a], nb = nodes[b];
+      const o = i * 10;
+      edgeBufData[o]     = na.x; edgeBufData[o + 1] = na.y; edgeBufData[o + 2] = na.z; edgeBufData[o + 3] = lobe; edgeBufData[o + 4] = w;
+      edgeBufData[o + 5] = nb.x; edgeBufData[o + 6] = nb.y; edgeBufData[o + 7] = nb.z; edgeBufData[o + 8] = lobe; edgeBufData[o + 9] = w;
+    }
+    const edgeVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, edgeVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, edgeBufData, gl.STATIC_DRAW);
+
+    const nodeBufData = new Float32Array(nodes.length * 6);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const o = i * 6;
+      nodeBufData[o] = n.x; nodeBufData[o + 1] = n.y; nodeBufData[o + 2] = n.z;
+      nodeBufData[o + 3] = n.lobe; nodeBufData[o + 4] = n.size; nodeBufData[o + 5] = n.phase;
+    }
+    const nodeVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nodeVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, nodeBufData, gl.STATIC_DRAW);
+
+    const strutVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, strutVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strutVerts), gl.STATIC_DRAW);
+
+    const ringVBOs = ringSpecs.map((r) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, r.data, gl.STATIC_DRAW);
+      return { vbo: b, count: r.data.length / 4, speedY: r.speedY, speedX: r.speedX };
+    });
+
+    // Buffer dinámico para sprites volumétricos del núcleo (14) + pulsos sinápticos (MAX_PULSES)
+    const CORE_SPRITES = 14;
+    const sparkBufData = new Float32Array((CORE_SPRITES + MAX_PULSES) * 5);
+    const sparkVBO = gl.createBuffer();
+
+    // ===================== ÁLGEBRA 3D (MATRICES MVP & PROYECCIÓN EXACTA) =====================
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[0 * 4 + r] * b[c * 4 + 0] +
+            a[1 * 4 + r] * b[c * 4 + 1] +
+            a[2 * 4 + r] * b[c * 4 + 2] +
+            a[3 * 4 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0,
+      ]);
+    }
+    function mat4Translate(x, y, z) {
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        x, y, z, 1,
+      ]);
+    }
+    function mat4RotX(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, c, s, 0,
+        0, -s, c, 0,
+        0, 0, 0, 1,
+      ]);
+    }
+    function mat4RotY(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([
+        c, 0, -s, 0,
+        0, 1, 0, 0,
+        s, 0, c, 0,
+        0, 0, 0, 1,
+      ]);
+    }
+    function project3D(mvp, x, y, z, w, h) {
+      const cx = mvp[0] * x + mvp[4] * y + mvp[8]  * z + mvp[12];
+      const cy = mvp[1] * x + mvp[5] * y + mvp[9]  * z + mvp[13];
+      const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+      const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+      if (cw <= 0.001) return null;
+      const nx = cx / cw, ny = cy / cw, nz = cz / cw;
+      return {
+        x: (nx * 0.5 + 0.5) * w,
+        y: (0.5 - ny * 0.5) * h,
+        z: nz,
+        w: cw,
+      };
+    }
+
+    // ===================== CONTROLES DE CÁMARA 3D (ÓRBITA SUAVE + ZOOM) =====================
+    let W = window.innerWidth, H = window.innerHeight, DPR = 1;
+    let rotY = 0.35, rotX = 0.18;
+    let velY = 0.0022, velX = 0;
+    let camDist = 3.55, targetDist = 3.55;
+    let isDragging = false, lastPX = 0, lastPY = 0;
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      glCanvas.width = Math.floor(W * DPR);
+      glCanvas.height = Math.floor(H * DPR);
+      hudCanvas.width = Math.floor(W * DPR);
+      hudCanvas.height = Math.floor(H * DPR);
+      hud.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+
+    glCanvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+      glCanvas.setPointerCapture(e.pointerId);
+    });
+    glCanvas.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastPX;
+      const dy = e.clientY - lastPY;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+      rotY += dx * 0.0055;
+      rotX = Math.max(-1.25, Math.min(1.25, rotX + dy * 0.0055));
+      velY = dx * 0.0018;
+      velX = dy * 0.0012;
+    });
+    const endDrag = () => { isDragging = false; };
+    glCanvas.addEventListener("pointerup", endDrag);
+    glCanvas.addEventListener("pointercancel", endDrag);
+
+    glCanvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      targetDist = Math.max(2.15, Math.min(5.6, targetDist + e.deltaY * 0.0022));
+    }, { passive: false });
+
+    // ===================== CAPA 2D HUD VECTORIAL (ESTILO J.A.R.V.I.S. EJECUTIVO) =====================
+    function drawOverlayHUD(mvp, tSec, nowMs) {
+      hud.clearRect(0, 0, W, H);
+
+      const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
+      const centerProj = project3D(mvp, 0, 0, 0, W, H);
+      const cx = centerProj ? centerProj.x : (feedOpen ? (W - 330) * 0.5 : W * 0.5);
+      const cy = centerProj ? centerProj.y : H * 0.5;
+      const minDim = Math.min(feedOpen ? (W - 330) : W, H);
+      const exactRimR = (1.28 / (camDist * Math.tan((21 * Math.PI) / 180))) * (H * 0.5);
+      const dialR = Math.max(115, Math.min(minDim * 0.46, exactRimR));
+
+      // 1. Marcos ópticos minimalistas estilo J.A.R.V.I.S. (idénticos a la imagen de referencia)
+      hud.save();
+      hud.strokeStyle = "rgba(245, 176, 65, 0.14)";
+      hud.lineWidth = 1;
+      // Carriles técnicos finos superior/izquierdo/inferior
+      hud.beginPath();
+      hud.moveTo(cx - minDim * 0.38, 72);
+      hud.lineTo(cx + minDim * 0.38, 72);
+      hud.moveTo(cx - minDim * 0.34, H - 70);
+      hud.lineTo(cx + minDim * 0.34, H - 70);
+      hud.stroke();
+
+      // Anillo de calibración exterior 2D ultra-fino con grados giratorios
+      hud.strokeStyle = "rgba(245, 176, 65, 0.11)";
+      hud.beginPath();
+      hud.arc(cx, cy, dialR, 0, Math.PI * 2);
+      hud.stroke();
+
+      hud.strokeStyle = "rgba(253, 230, 138, 0.28)";
+      hud.lineWidth = 1.4;
+      const arcStart = tSec * 0.18;
+      hud.beginPath();
+      hud.arc(cx, cy, dialR + 6, arcStart, arcStart + 0.55);
+      hud.stroke();
+      hud.beginPath();
+      hud.arc(cx, cy, dialR + 6, arcStart + Math.PI, arcStart + Math.PI + 0.55);
+      hud.stroke();
+
+      // Marcas de calibración finas en el anillo exterior
+      hud.strokeStyle = "rgba(245, 176, 65, 0.22)";
+      hud.lineWidth = 1;
+      for (let i = 0; i < 48; i++) {
+        const ang = (i / 48) * Math.PI * 2 - tSec * 0.04;
+        const len = i % 6 === 0 ? 7 : 3;
+        hud.beginPath();
+        hud.moveTo(cx + Math.cos(ang) * (dialR - len), cy + Math.sin(ang) * (dialR - len));
+        hud.lineTo(cx + Math.cos(ang) * dialR, cy + Math.sin(ang) * dialR);
+        hud.stroke();
+      }
+      hud.restore();
+
+      // 2. Retículas y etiquetas vectoriales clavadas en 3D sobre los 8 lóbulos reales de ITEL
+      const lobeProjected = LOBES.map((l) => {
+        const pt = project3D(mvp, l.dir[0] * 0.96, l.dir[1] * 0.96, l.dir[2] * 0.96, W, H);
+        return { l, pt };
+      }).filter((item) => item.pt);
+
+      // Ordenar de atrás hacia adelante para transparencia limpia
+      lobeProjected.sort((a, b) => b.pt.w - a.pt.w);
+
+      for (const { l, pt } of lobeProjected) {
+        const isLit = nowMs < l.litUntil;
+        const chip = lobeChipEls[l.id];
+        if (chip) chip.classList.toggle("hot", isLit);
+
+        // Atenuar suavemente los lóbulos que están en la cara trasera de la esfera
+        const frontFactor = Math.max(0.18, Math.min(1.0, (camDist + 0.45 - pt.w) / 1.55));
+        const alpha = isLit ? 1.0 : frontFactor * 0.72;
+        if (alpha < 0.24 && !isLit) continue;
+
+        hud.save();
+        hud.globalAlpha = alpha;
+
+        // Retícula de precisión sobre el lóbulo
+        const rDot = isLit ? 5.5 + Math.sin(tSec * 9) * 1.4 : 2.8;
+        hud.strokeStyle = isLit ? "#fffbeb" : "rgba(253, 230, 138, 0.75)";
+        hud.lineWidth = isLit ? 1.5 : 1;
+        hud.beginPath();
+        hud.arc(pt.x, pt.y, rDot + 4, 0, Math.PI * 2);
+        hud.stroke();
+
+        hud.fillStyle = isLit ? "#ffffff" : "#fbbf24";
+        hud.beginPath();
+        hud.arc(pt.x, pt.y, isLit ? 2.6 : 1.7, 0, Math.PI * 2);
+        hud.fill();
+
+        // Línea guía limpia hacia afuera de la esfera
+        const side = pt.x >= cx ? 1 : -1;
+        const elbowX = pt.x + side * (isLit ? 26 : 16);
+        const elbowY = pt.y + (pt.y < cy ? -14 : 14);
+        const endX = elbowX + side * (isLit ? 96 : 56);
+
+        hud.strokeStyle = isLit ? "rgba(253, 230, 138, 0.85)" : "rgba(245, 176, 65, 0.34)";
+        hud.lineWidth = isLit ? 1.2 : 0.85;
+        hud.beginPath();
+        hud.moveTo(pt.x + side * (rDot + 4), pt.y);
+        hud.lineTo(elbowX, elbowY);
+        hud.lineTo(endX, elbowY);
+        hud.stroke();
+
+        // Etiqueta tipográfica ejecutiva
+        const count = liveStats[l.id] || 0;
+        hud.font = `${isLit ? "700" : "600"} ${isLit ? 11 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        hud.textAlign = side > 0 ? "left" : "right";
+        hud.textBaseline = "bottom";
+        hud.fillStyle = isLit ? "#ffffff" : "rgba(253, 230, 138, 0.88)";
+        const titleTxt = count > 0 ? `${l.label} [${count}]` : l.label;
+        hud.fillText(titleTxt, elbowX + side * 4, elbowY - 3);
+
+        if (isLit) {
+          hud.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          hud.textBaseline = "top";
+          hud.fillStyle = "rgba(253, 230, 138, 0.85)";
+          const sub = l.last.length > 36 ? l.last.slice(0, 35) + "…" : l.last;
+          hud.fillText(sub, elbowX + side * 4, elbowY + 4);
+        }
+        hud.restore();
+      }
+
+      // 3. Callout activo con latencia exacta si hay evento reciente
+      if (activeCallout.lobeId && nowMs < activeCallout.until && !document.body.classList.contains("tv-mode")) {
+        const rem = Math.min(1, (activeCallout.until - nowMs) / 700);
+        hud.save();
+        hud.globalAlpha = rem;
+        hud.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        hud.fillStyle = "rgba(253, 230, 138, 0.9)";
+        hud.textAlign = "left";
+        hud.fillText(`● ACTIVO // ${activeCallout.meta}`, 24, 96);
+        hud.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        hud.fillStyle = "rgba(255, 251, 235, 0.78)";
+        hud.fillText(activeCallout.text, 24, 113);
+        hud.restore();
+      }
+    }
+
+    // ===================== BUCLE PRINCIPAL 60 FPS =====================
+    let startTime = performance.now();
+
+    function frame(nowMs) {
+      const tSec = (nowMs - startTime) * 0.001;
+
+      // Inercia suave de rotación + órbita ejecutiva continua
+      if (!isDragging) {
+        rotY += velY;
+        rotX = Math.max(-1.25, Math.min(1.25, rotX + velX));
+        velY += (0.0021 - velY) * 0.035;
+        velX *= 0.94;
+      }
+      camDist += (targetDist - camDist) * 0.09;
+
+      // Decaimiento orgánico de energía neural
+      coreEnergy = Math.max(0.22, coreEnergy * 0.986);
+      for (const l of LOBES) {
+        l.energy = Math.max(0.0, l.energy * 0.978);
+      }
+
+      // Calcular centro ligeramente desplazado a la izquierda si el panel de telemetría está abierto
+      const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
+      const offsetX = feedOpen ? -(330 / Math.max(1, W)) * 1.45 : 0;
+
+      const proj = mat4Perspective((42 * Math.PI) / 180, W / Math.max(1, H), 0.1, 40.0);
+      const view = mat4Translate(offsetX, 0, -camDist);
+      const model = mat4Mul(mat4RotX(rotX), mat4RotY(rotY));
+      const mvp = mat4Mul(mat4Mul(proj, view), model);
+
+      if (gl) {
+        gl.clearColor(0.008, 0.005, 0.003, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Mezcla aditiva holográfica real (bloom natural)
+
+        const e0 = [coreEnergy, LOBES[0].energy, LOBES[1].energy];
+        const e1 = [LOBES[2].energy, LOBES[3].energy, LOBES[4].energy];
+        const e2 = [LOBES[5].energy, LOBES[6].energy, LOBES[7].energy];
+
+        // 1) Anillos giroscópicos 3D girando independientemente
+        gl.useProgram(ringProg);
+        const rPosLoc = gl.getAttribLocation(ringProg, "aPos");
+        const rAlpLoc = gl.getAttribLocation(ringProg, "aAlpha");
+        const rMvpLoc = gl.getUniformLocation(ringProg, "uMVP");
+        const rColLoc = gl.getUniformLocation(ringProg, "uColor");
+        gl.enableVertexAttribArray(rPosLoc);
+        gl.enableVertexAttribArray(rAlpLoc);
+        gl.uniform3f(rColLoc, 0.96, 0.68, 0.22);
+
+        for (const r of ringVBOs) {
+          const rRot = mat4Mul(mat4RotX(rotX + tSec * r.speedX), mat4RotY(rotY + tSec * r.speedY));
+          const rMvp = mat4Mul(mat4Mul(proj, view), rRot);
+          gl.uniformMatrix4fv(rMvpLoc, false, rMvp);
+          gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo);
+          gl.vertexAttribPointer(rPosLoc, 3, gl.FLOAT, false, 16, 0);
+          gl.vertexAttribPointer(rAlpLoc, 1, gl.FLOAT, false, 16, 12);
+          gl.drawArrays(gl.LINES, 0, r.count);
+        }
+
+        // Puntales radiales periféricos fijados a la esfera
+        gl.uniformMatrix4fv(rMvpLoc, false, mvp);
+        gl.uniform3f(rColLoc, 1.0, 0.58, 0.14);
+        gl.bindBuffer(gl.ARRAY_BUFFER, strutVBO);
+        gl.vertexAttribPointer(rPosLoc, 3, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribPointer(rAlpLoc, 1, gl.FLOAT, false, 16, 12);
+        gl.drawArrays(gl.LINES, 0, strutVerts.length / 4);
+        gl.disableVertexAttribArray(rPosLoc);
+        gl.disableVertexAttribArray(rAlpLoc);
+
+        // 2) Miles de filamentos sinápticos 3D
+        gl.useProgram(edgeProg);
+        const ePosLoc = gl.getAttribLocation(edgeProg, "aPos");
+        const eLobLoc = gl.getAttribLocation(edgeProg, "aLobe");
+        const eWgtLoc = gl.getAttribLocation(edgeProg, "aWeight");
+        gl.uniformMatrix4fv(gl.getUniformLocation(edgeProg, "uMVP"), false, mvp);
+        gl.uniform1f(gl.getUniformLocation(edgeProg, "uTime"), tSec);
+        gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE0"), e0);
+        gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE1"), e1);
+        gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE2"), e2);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, edgeVBO);
+        gl.enableVertexAttribArray(ePosLoc);
+        gl.enableVertexAttribArray(eLobLoc);
+        gl.enableVertexAttribArray(eWgtLoc);
+        gl.vertexAttribPointer(ePosLoc, 3, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(eLobLoc, 1, gl.FLOAT, false, 20, 12);
+        gl.vertexAttribPointer(eWgtLoc, 1, gl.FLOAT, false, 20, 16);
+        gl.drawArrays(gl.LINES, 0, edges.length * 2);
+        gl.disableVertexAttribArray(ePosLoc);
+        gl.disableVertexAttribArray(eLobLoc);
+        gl.disableVertexAttribArray(eWgtLoc);
+
+        // 3) 2,680 neuronas incandescentes 3D
+        gl.useProgram(nodeProg);
+        const nPosLoc = gl.getAttribLocation(nodeProg, "aPos");
+        const nLobLoc = gl.getAttribLocation(nodeProg, "aLobe");
+        const nSizLoc = gl.getAttribLocation(nodeProg, "aSize");
+        const nPhaLoc = gl.getAttribLocation(nodeProg, "aPhase");
+        gl.uniformMatrix4fv(gl.getUniformLocation(nodeProg, "uMVP"), false, mvp);
+        gl.uniform1f(gl.getUniformLocation(nodeProg, "uTime"), tSec);
+        gl.uniform1f(gl.getUniformLocation(nodeProg, "uDpr"), DPR);
+        gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE0"), e0);
+        gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE1"), e1);
+        gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE2"), e2);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, nodeVBO);
+        gl.enableVertexAttribArray(nPosLoc);
+        gl.enableVertexAttribArray(nLobLoc);
+        gl.enableVertexAttribArray(nSizLoc);
+        gl.enableVertexAttribArray(nPhaLoc);
+        gl.vertexAttribPointer(nPosLoc, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(nLobLoc, 1, gl.FLOAT, false, 24, 12);
+        gl.vertexAttribPointer(nSizLoc, 1, gl.FLOAT, false, 24, 16);
+        gl.vertexAttribPointer(nPhaLoc, 1, gl.FLOAT, false, 24, 20);
+        gl.drawArrays(gl.POINTS, 0, nodes.length);
+        gl.disableVertexAttribArray(nPosLoc);
+        gl.disableVertexAttribArray(nLobLoc);
+        gl.disableVertexAttribArray(nSizLoc);
+        gl.disableVertexAttribArray(nPhaLoc);
+
+        // 4) Núcleo volumétrico incandescente + 480 impulsos sinápticos viajando por la red
+        const pulseScale = 1.0 + Math.sin(tSec * 2.6) * 0.06 + coreEnergy * 0.25;
+        // Sprites volumétricos del núcleo central (vHot < 0 activa el shader de plasma suave)
+        for (let i = 0; i < CORE_SPRITES; i++) {
+          const o = i * 5;
+          const ang = tSec * (0.4 + i * 0.07) + i * 1.1;
+          const rad = i === 0 ? 0.0 : (0.04 + (i % 5) * 0.045);
+          sparkBufData[o]     = Math.cos(ang) * rad;
+          sparkBufData[o + 1] = Math.sin(ang * 1.3) * rad * 0.8;
+          sparkBufData[o + 2] = Math.sin(ang) * rad;
+          sparkBufData[o + 3] = (i === 0 ? 52 : (24 + (i % 4) * 10)) * pulseScale;
+          sparkBufData[o + 4] = -(i === 0 ? 0.28 + coreEnergy * 0.14 : 0.10 + coreEnergy * 0.06);
+        }
+
+        // Actualizar los 480 impulsos eléctricos que recorren las aristas 3D
+        for (let i = 0; i < MAX_PULSES; i++) {
+          const p = pulses[i];
+          p.t += p.speed * p.dir;
+          if (p.t > 1 || p.t < 0) {
+            p.edgeIdx = Math.floor(rand() * edges.length);
+            p.t = p.dir > 0 ? 0 : 1;
+            p.hot *= 0.35;
+            p.speed = 0.007 + rand() * 0.014 + p.hot * 0.018;
+            p.size = 3.2 + rand() * 3.2 + p.hot * 4.5;
+          }
+          const e = edges[p.edgeIdx];
+          const na = nodes[e[0]], nb = nodes[e[1]];
+          const u = p.t;
+          const o = (CORE_SPRITES + i) * 5;
+          sparkBufData[o]     = na.x + (nb.x - na.x) * u;
+          sparkBufData[o + 1] = na.y + (nb.y - na.y) * u;
+          sparkBufData[o + 2] = na.z + (nb.z - na.z) * u;
+          sparkBufData[o + 3] = p.size;
+          sparkBufData[o + 4] = p.hot;
+        }
+
+        gl.useProgram(sparkProg);
+        const sPosLoc = gl.getAttribLocation(sparkProg, "aPos");
+        const sSizLoc = gl.getAttribLocation(sparkProg, "aSize");
+        const sHotLoc = gl.getAttribLocation(sparkProg, "aHot");
+        gl.uniformMatrix4fv(gl.getUniformLocation(sparkProg, "uMVP"), false, mvp);
+        gl.uniform1f(gl.getUniformLocation(sparkProg, "uDpr"), DPR);
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkVBO);
+        gl.bufferData(gl.ARRAY_BUFFER, sparkBufData, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(sPosLoc);
+        gl.enableVertexAttribArray(sSizLoc);
+        gl.enableVertexAttribArray(sHotLoc);
+        gl.vertexAttribPointer(sPosLoc, 3, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(sSizLoc, 1, gl.FLOAT, false, 20, 12);
+        gl.vertexAttribPointer(sHotLoc, 1, gl.FLOAT, false, 20, 16);
+        gl.drawArrays(gl.POINTS, 0, CORE_SPRITES + MAX_PULSES);
+        gl.disableVertexAttribArray(sPosLoc);
+        gl.disableVertexAttribArray(sSizLoc);
+        gl.disableVertexAttribArray(sHotLoc);
+      }
+
+      drawOverlayHUD(mvp, tSec, nowMs);
+      requestAnimationFrame(frame);
+    }
+
+    // ===================== INTEGRACIÓN DE TELEMETRÍA EN VIVO =====================
     function processRealEvent(ev) {
       eventItems.unshift(ev);
-      if (eventItems.length > 40) eventItems.pop();
+      if (eventItems.length > 45) eventItems.pop();
+
+      const src = ev.source || "core";
+      const dst = ev.target || "core";
 
       if (ev.type === "incoming") {
-        activateScreen(ev.source || "whatsapp", ev.summary, "ENTRADA REAL");
+        fireNeuralCascade(src, "core", ev.summary, "ENTRADA REAL", ev.latency_ms);
       } else if (ev.type === "thinking") {
-        workIntensity = 1.0;
-        stageBadge.textContent = "CPU SKYNET";
-        thoughtLine.textContent = ev.summary || "Procesando con Gemini 3.5...";
+        fireNeuralCascade("core", "core", ev.summary || "Razonamiento neuronal activo...", "RAZONAMIENTO IA", ev.latency_ms);
       } else if (ev.type === "tool_start") {
-        activateScreen(ev.target || "adminticket", ev.summary, `ACCESO ${(ev.target || "").toUpperCase()}`);
+        fireNeuralCascade("core", dst, ev.summary, `CONSULTA ${dst.toUpperCase()}`, ev.latency_ms);
       } else if (ev.type === "tool_done") {
         const msg = `${ev.summary || "Datos recibidos"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
-        activateScreen(ev.source || "adminticket", msg, `DATOS ${(ev.source || "").toUpperCase()}`);
+        fireNeuralCascade(src, "core", msg, `RESPUESTA ${src.toUpperCase()}`, ev.latency_ms);
       } else if (ev.type === "reply") {
-        const msg = `${ev.summary || "Respuesta enviada"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
-        activateScreen(ev.target || "whatsapp", msg, "TRANSMITIDO");
+        const msg = `${ev.summary || "Respuesta transmitida"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
+        fireNeuralCascade("core", dst, msg, "TRANSMITIDO", ev.latency_ms);
       } else if (ev.type === "scheduler") {
-        activateScreen(ev.source || "adminticket", ev.summary, "MONITOR CAMPO");
+        fireNeuralCascade(src, "core", ev.summary, "MONITOR CAMPO", ev.latency_ms);
       }
       renderFeed();
     }
@@ -580,15 +1621,15 @@
             lastSeenId = Math.max(...incoming.map((e) => Number(e.id || 0)));
             for (const ev of incoming) {
               const sid = ev.type === "tool_done" || ev.type === "scheduler" || ev.type === "incoming" ? ev.source : ev.target;
-              const scr = resolveScreen(sid);
-              if (scr && ev.summary) scr.lastText = ev.summary.slice(0, 44);
+              const l = LOBE_BY_ID[sid];
+              if (l && ev.summary) l.last = ev.summary.slice(0, 48);
             }
             const latest = incoming[incoming.length - 1];
-            const latestSys = latest.target && latest.target !== "core" ? latest.target : (latest.source || "adminticket");
-            activateScreen(latestSys, `[${latest.ts}] ${latest.summary}`, "EN VIVO");
+            const sysId = latest.target && latest.target !== "core" ? latest.target : (latest.source || "adminticket");
+            fireNeuralCascade("core", sysId, `[${latest.ts}] ${latest.summary}`, "SINCRONIZADO", latest.latency_ms);
           } else {
-            stageBadge.textContent = "EN GUARDIA";
-            thoughtLine.textContent = "Conectado al T-800 real. Envía una consulta por WhatsApp o Telegram.";
+            stageBadge.textContent = "EN VIGILIA";
+            thoughtLine.textContent = "Conectado en vivo al núcleo T-800. Envía una consulta por WhatsApp o Telegram.";
           }
           renderFeed();
           return;
@@ -598,7 +1639,7 @@
         if (fresh.length) {
           fresh.forEach((ev, idx) => {
             lastSeenId = Math.max(lastSeenId, Number(ev.id || 0));
-            setTimeout(() => processRealEvent(ev), idx * 320);
+            setTimeout(() => processRealEvent(ev), idx * 300);
           });
         } else {
           renderFeed();
@@ -617,31 +1658,45 @@
       pollTimer = setInterval(pollLiveSnapshot, 2500);
     }
 
+    // ===================== CONTROLES UI =====================
     let demoIdx = 0;
     document.getElementById("demo-btn").addEventListener("click", () => {
-      const order = ["whatsapp", "adminticket", "gpon", "ozmap", "traccar", "nioa"];
-      const id = order[demoIdx++ % order.length];
-      activateScreen(id, `Escaneo óptico manual en subsistema ${id.toUpperCase()}`, "ESCANEO ÓPTICO");
+      const target = LOBES[demoIdx++ % LOBES.length];
+      fireNeuralCascade("whatsapp", target.id, `Cascada sináptica en ${target.label} · verificación de enlaces`, `IMPULSO ${target.short.toUpperCase()}`, Math.floor(140 + Math.random() * 290));
     });
 
-    document.getElementById("toggle-feed").addEventListener("click", () => document.body.classList.toggle("feed-hidden"));
+    document.getElementById("toggle-feed").addEventListener("click", () => {
+      document.body.classList.toggle("feed-hidden");
+    });
+
     document.getElementById("tv-btn").addEventListener("click", () => {
       document.body.classList.add("tv-mode");
-      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
     });
     document.getElementById("tv-exit").addEventListener("click", () => {
       document.body.classList.remove("tv-mode");
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
     });
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("tv-mode"); });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.body.classList.remove("tv-mode");
+    });
 
+    // Diálogo nativo <dialog> con cierre por clic en backdrop
     const cfgModal = document.getElementById("cfg-modal");
     const apiInput = document.getElementById("api-input");
     document.getElementById("config-btn").addEventListener("click", () => {
       apiInput.value = API_BASE;
-      cfgModal.classList.add("open");
+      if (typeof cfgModal.showModal === "function") cfgModal.showModal();
+      else cfgModal.setAttribute("open", "");
     });
-    document.getElementById("cfg-cancel").addEventListener("click", () => cfgModal.classList.remove("open"));
+    document.getElementById("cfg-cancel").addEventListener("click", () => cfgModal.close());
+    cfgModal.addEventListener("click", (e) => {
+      if (e.target === cfgModal) cfgModal.close();
+    });
     document.getElementById("cfg-save").addEventListener("click", () => {
       const v = apiInput.value.trim().replace(/\/+$/, "");
       if (v) {
@@ -649,320 +1704,14 @@
         localStorage.setItem("t800_api_base", API_BASE);
         connectLive();
       }
-      cfgModal.classList.remove("open");
+      cfgModal.close();
     });
 
-    window.addEventListener("mousemove", (e) => {
-      mouseNX = (e.clientX / Math.max(1, W) - 0.5) * 2;
-      mouseNY = (e.clientY / Math.max(1, H) - 0.5) * 2;
-    });
-
-    // ===================== RENDERIZADO HOLOGRÁFICO + VFX SOBRE BIO-ANDROIDE 3D =====================
-    function drawHolographicConsoleRing(consolePt, leftPt, rightPt) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-
-      // Anillo proyector holográfico flotando sobre la consola entre sus dos manos cibernéticas
-      const cx = consolePt.x;
-      const cy = consolePt.y - 16;
-      const rx = Math.max(95, Math.abs(rightPt.x - leftPt.x) * 0.72);
-      const ry = rx * 0.22;
-
-      const glow = ctx.createRadialGradient(cx, cy, 5, cx, cy, rx * 1.15);
-      glow.addColorStop(0, `rgba(56, 189, 248, ${(0.24 + workIntensity * 0.24).toFixed(2)})`);
-      glow.addColorStop(0.6, "rgba(14, 165, 233, 0.08)");
-      glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx * 1.15, ry * 2.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Anillos giratorios holográficos de consola
-      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.45 + workIntensity * 0.35).toFixed(2)})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(248, 113, 113, ${(0.28 + workIntensity * 0.5).toFixed(2)})`;
-      ctx.setLineDash([10, 8]);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx * 0.68, ry * 0.68, 0, t * 0.8, t * 0.8 + Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Teclado holográfico flotante curvo bajo las manos cibernéticas
-      for (let i = 0; i < holoKeys.length; i++) {
-        const k = holoKeys[i];
-        k.active = Math.max(0, k.active * 0.94);
-        if (workIntensity > 0.2 && Math.random() < 0.04) k.active = 1;
-        const a = Math.PI * (0.14 + (i / (holoKeys.length - 1)) * 0.72);
-        const kx = cx + Math.cos(a) * rx * 0.84;
-        const ky = cy - Math.sin(a) * ry * 0.95 - 8;
-        ctx.fillStyle = k.active > 0.25
-          ? `rgba(248, 113, 113, ${(0.5 + k.active * 0.5).toFixed(2)})`
-          : `rgba(125, 211, 252, ${(0.22 + 0.12 * Math.sin(t * 3 + k.phase)).toFixed(2)})`;
-        ctx.fillRect(kx - 4, ky - 2, 8, 4);
-      }
-
-      // Aura energética en las puntas de sus manos mecánicas
-      for (const hp of [leftPt, rightPt]) {
-        const hg = ctx.createRadialGradient(hp.x, hp.y, 2, hp.x, hp.y, 44 + workIntensity * 20);
-        hg.addColorStop(0, `rgba(125, 211, 252, ${(0.35 + workIntensity * 0.4).toFixed(2)})`);
-        hg.addColorStop(1, "rgba(56, 189, 248, 0)");
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(hp.x, hp.y, 44 + workIntensity * 20, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawBionicEyeVFX(eyePt, targetRect, nowMs) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-
-      const pulse = 1 + Math.sin(t * 4.5) * 0.14 + workIntensity * 0.55;
-      const r = 24 * pulse;
-      const eg = ctx.createRadialGradient(eyePt.x, eyePt.y, 1, eyePt.x, eyePt.y, r);
-      eg.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-      eg.addColorStop(0.22, "rgba(255, 35, 35, 0.90)");
-      eg.addColorStop(0.55, "rgba(220, 38, 38, 0.35)");
-      eg.addColorStop(1, "rgba(220, 38, 38, 0)");
-      ctx.fillStyle = eg;
-      ctx.beginPath();
-      ctx.arc(eyePt.x, eyePt.y, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Destello anamórfico horizontal cinematográfico en el ojo rojo
-      const flareW = 48 + workIntensity * 55;
-      const fg = ctx.createLinearGradient(eyePt.x - flareW, eyePt.y, eyePt.x + flareW, eyePt.y);
-      fg.addColorStop(0, "rgba(255, 40, 40, 0)");
-      fg.addColorStop(0.5, `rgba(255, 80, 80, ${(0.55 + workIntensity * 0.35).toFixed(2)})`);
-      fg.addColorStop(1, "rgba(255, 40, 40, 0)");
-      ctx.fillStyle = fg;
-      ctx.fillRect(eyePt.x - flareW, eyePt.y - 1.5, flareW * 2, 3);
-
-      // Rayo láser óptico de escaneo desde su ojo rojo hacia la pantalla activa
-      if (targetRect && nowMs < laserUntil) {
-        const alpha = Math.min(1, (laserUntil - nowMs) / 700);
-        const lg = ctx.createLinearGradient(eyePt.x, eyePt.y, targetRect.x, targetRect.y);
-        lg.addColorStop(0, `rgba(255, 60, 60, ${(0.75 * alpha).toFixed(2)})`);
-        lg.addColorStop(1, `rgba(255, 60, 60, ${(0.12 * alpha).toFixed(2)})`);
-        ctx.strokeStyle = lg;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(eyePt.x, eyePt.y);
-        ctx.lineTo(targetRect.x, targetRect.y);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawHolographicScreen(item, handPt, nowMs) {
-      const { screen: s, x, y, w, h, skew } = item;
-      const isLit = nowMs < s.litUntil;
-      const count = liveStats[s.id] || 0;
-
-      // Hilo holográfico sutil conectando la mano cibernética con su pantalla
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = isLit ? `${s.accent}66` : "rgba(56, 189, 248, 0.14)";
-      ctx.lineWidth = isLit ? 1.6 : 0.8;
-      ctx.beginPath();
-      ctx.moveTo(handPt.x, handPt.y);
-      ctx.quadraticCurveTo((handPt.x + x) * 0.5, y + h * 0.6, x, y + h * 0.45);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.transform(1, skew, 0, 1, 0, 0);
-
-      // Cuerpo translúcido de cristal holográfico
-      ctx.fillStyle = isLit ? "rgba(10, 26, 48, 0.84)" : "rgba(6, 15, 30, 0.62)";
-      ctx.strokeStyle = isLit ? s.accent : "rgba(56, 189, 248, 0.46)";
-      ctx.lineWidth = isLit ? 2.2 : 1.1;
-      if (isLit) {
-        ctx.shadowColor = s.accent;
-        ctx.shadowBlur = 20;
-      }
-      ctx.beginPath();
-      ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      // Esquinas tácticas brillantes
-      const cw = w / 2, ch = h / 2, cl = 10;
-      ctx.strokeStyle = isLit ? "#ffffff" : s.accent;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-cw, -ch + cl); ctx.lineTo(-cw, -ch); ctx.lineTo(-cw + cl, -ch);
-      ctx.moveTo(cw - cl, -ch); ctx.lineTo(cw, -ch); ctx.lineTo(cw, -ch + cl);
-      ctx.moveTo(-cw, ch - cl); ctx.lineTo(-cw, ch); ctx.lineTo(-cw + cl, ch);
-      ctx.moveTo(cw - cl, ch); ctx.lineTo(cw, ch); ctx.lineTo(cw, ch - cl);
-      ctx.stroke();
-
-      // Barra de título
-      ctx.fillStyle = isLit ? `${s.accent}38` : "rgba(56, 189, 248, 0.14)";
-      ctx.fillRect(-cw + 1, -ch + 1, w - 2, 22);
-
-      ctx.fillStyle = isLit ? "#ffffff" : "#e0f2fe";
-      ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(s.title, -cw + 9, -ch + 12);
-
-      ctx.fillStyle = s.accent;
-      ctx.textAlign = "right";
-      ctx.fillText(count > 0 ? `${count}x` : s.tag, cw - 9, -ch + 12);
-
-      // Contenido animado dentro de cada pantalla holográfica
-      const gx = -cw + 9, gy = -ch + 29, gw = w - 18, gh = h - 52;
-      if (s.id === "gpon" || s.id === "whatsapp") {
-        ctx.strokeStyle = s.accent;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (let i = 0; i <= 26; i++) {
-          const px = gx + (i / 26) * gw;
-          const amp = isLit ? gh * 0.44 : gh * 0.24;
-          const py = gy + gh / 2 + Math.sin(t * (isLit ? 7.5 : 3.2) + i * 0.55) * amp * Math.sin((i / 26) * Math.PI);
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      } else if (s.id === "ozmap") {
-        const r = Math.min(gw, gh) * 0.45;
-        const rx = gx + gw * 0.5, ry = gy + gh * 0.5;
-        ctx.strokeStyle = `${s.accent}66`;
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(rx, ry, r * 0.52, 0, Math.PI * 2); ctx.stroke();
-        const ang = t * (isLit ? 4.2 : 1.5);
-        ctx.strokeStyle = s.accent;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.cos(ang) * r, ry + Math.sin(ang) * r); ctx.stroke();
-      } else if (s.id === "traccar") {
-        ctx.strokeStyle = "rgba(34,211,238,0.25)";
-        ctx.strokeRect(gx, gy, gw, gh);
-        for (let v = 0; v < 5; v++) {
-          const vx = gx + (Math.sin(t * 0.7 + v * 1.9) * 0.42 + 0.5) * gw;
-          const vy = gy + (Math.cos(t * 0.5 + v * 2.3) * 0.38 + 0.5) * gh;
-          ctx.fillStyle = s.accent;
-          ctx.beginPath(); ctx.arc(vx, vy, isLit ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill();
-        }
-      } else {
-        const bars = 9;
-        const bw = (gw - (bars - 1) * 3) / bars;
-        for (let b = 0; b < bars; b++) {
-          const bh = Math.max(4, (0.25 + 0.68 * Math.abs(Math.sin(t * (isLit ? 3.8 : 1.2) + b * 0.85))) * gh);
-          ctx.fillStyle = isLit ? s.accent : `${s.accent}88`;
-          ctx.fillRect(gx + b * (bw + 3), gy + gh - bh, bw, bh);
-        }
-      }
-
-      // Pie de datos reales
-      ctx.fillStyle = isLit ? "#fffbeb" : "rgba(224, 242, 254, 0.82)";
-      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "bottom";
-      const maxCh = Math.max(18, Math.floor(w / 6.8));
-      const txt = s.lastText.length > maxCh ? s.lastText.slice(0, maxCh - 1) + "…" : s.lastText;
-      ctx.fillText(txt, -cw + 9, ch - 6);
-
-      // Scanlines
-      ctx.fillStyle = "rgba(186, 230, 253, 0.04)";
-      for (let sy = -ch; sy < ch; sy += 4) ctx.fillRect(-cw, sy, w, 1);
-
-      ctx.restore();
-    }
-
-    function render() {
-      t += 0.018;
-      const nowMs = performance.now();
-      workIntensity = Math.max(0, workIntensity * 0.988);
-      smoothMX += (mouseNX - smoothMX) * 0.06;
-      smoothMY += (mouseNY - smoothMY) * 0.06;
-
-      ctx.fillStyle = "#02050b";
-      ctx.fillRect(0, 0, W, H);
-
-      // 1. Render 3D fotorrealista del Bio-Androide T-800 con respiración y paralaje 3D
-      const box = getImageBox();
-      if (imgReady) {
-        ctx.drawImage(androidImg, box.dx, box.dy, box.dw, box.dh);
-      }
-
-      // Viñeta atmosférica suave en bordes para fundir perfecto con cualquier tamaño de pantalla
-      const vig = ctx.createRadialGradient(W * 0.5, H * 0.52, Math.min(W, H) * 0.28, W * 0.5, H * 0.52, Math.max(W, H) * 0.72);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(2, 5, 11, 0.65)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, W, H);
-
-      const eyePt = anchorPx(box, "eye");
-      const leftPt = anchorPx(box, "leftHand");
-      const rightPt = anchorPx(box, "rightHand");
-      const consolePt = anchorPx(box, "console");
-
-      // 2. Consola holográfica flotante interactiva frente a las manos metálicas
-      drawHolographicConsoleRing(consolePt, leftPt, rightPt);
-
-      // 3. Partículas atmosféricas ascendentes
-      for (const d of DUST) {
-        d.y -= d.vy;
-        if (d.y < 0) { d.y = 1; d.x = Math.random(); }
-        const a = 0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * 2 + d.ph));
-        ctx.fillStyle = d.red ? `rgba(248,113,113,${a.toFixed(2)})` : `rgba(125,211,252,${a.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 4. Las 6 pantallas holográficas flotantes 3D alrededor del bio-androide
-      const rects = getScreenRects();
-      const rectMap = Object.fromEntries(rects.map((r) => [r.screen.id, r]));
-      for (const item of rects) {
-        const hp = item.screen.hand === "leftHand" ? leftPt : rightPt;
-        drawHolographicScreen(item, hp, nowMs);
-      }
-
-      // 5. Ojo biónico rojo vivo + láser óptico apuntando al holograma consultado
-      drawBionicEyeVFX(eyePt, laserTargetId ? rectMap[laserTargetId] : null, nowMs);
-
-      // 6. Pulsos de datos luminosos viajando desde las manos cibernéticas al holograma activo
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      pulses = pulses.filter((p) => p.p <= 1.05);
-      for (const p of pulses) {
-        p.p += p.speed;
-        if (p.p < 0 || p.p > 1) continue;
-        const target = rectMap[p.screenId];
-        if (!target) continue;
-        const hp = p.hand === "leftHand" ? leftPt : rightPt;
-        const mx = (hp.x + target.x) * 0.5;
-        const my = target.y + target.h * 0.6;
-        const u = p.p;
-        const px = (1 - u) * (1 - u) * hp.x + 2 * (1 - u) * u * mx + u * u * target.x;
-        const py = (1 - u) * (1 - u) * hp.y + 2 * (1 - u) * u * my + u * u * (target.y + target.h * 0.4);
-        const orb = ctx.createRadialGradient(px, py, 1, px, py, 14);
-        orb.addColorStop(0, "#ffffff");
-        orb.addColorStop(0.4, p.color);
-        orb.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = orb;
-        ctx.beginPath();
-        ctx.arc(px, py, 14, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      requestAnimationFrame(render);
-    }
-
+    // Arranque
     resize();
-    connectLive();
     window.addEventListener("resize", resize);
-    requestAnimationFrame(render);
+    connectLive();
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
