@@ -352,12 +352,13 @@
   </div>
 
   <script>
-    const DEFAULT_API = "https://e324638b639dcdd4-170-84-135-25.serveousercontent.com";
+    const DEFAULT_API = "https://amazingly-enduring-landside.ngrok-free.dev";
     const OLD_DEAD_APIS = new Set([
       "https://prisoner-programmes-originally-overseas.trycloudflare.com",
       "https://educational-liability-anatomy-collar.trycloudflare.com",
       "https://palestinian-usual-cos-provider.trycloudflare.com",
       "https://65b713b7305240.app.lhr.life",
+      "https://e324638b639dcdd4-170-84-135-25.serveousercontent.com",
     ]);
     const urlParams = new URLSearchParams(window.location.search);
     let savedApi = (localStorage.getItem("t800_api_base") || "").replace(/\/+$/, "");
@@ -629,6 +630,7 @@
         const resp = await fetch(`${API_BASE}/api/telemetry/snapshot?t=${Date.now()}`, {
           method: "GET",
           cache: "no-store",
+          headers: { "ngrok-skip-browser-warning": "true" },
         });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
