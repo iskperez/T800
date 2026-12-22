@@ -481,7 +481,9 @@
     let liveStats = { total_queries: 0, total_tool_calls: 0 };
     let liveSystems = {};
     let eventItems = [];
-    let sse = null;
+    let lastSeenId = 0;
+    let pollTimer = null;
+    let isFirstSync = true;
 
     function resize() {
       W = window.innerWidth;
@@ -611,41 +613,93 @@
       connLabel.textContent = text;
     }
 
-    function connectSSE() {
-      if (sse) { try { sse.close(); } catch (_) {} sse = null; }
-      setConnState(false, "CONECTANDO...");
+    async function pollLiveSnapshot() {
       try {
-        sse = new EventSource(`${API_BASE}/api/telemetry/stream`);
-        sse.addEventListener("snapshot", (msg) => {
-          const data = JSON.parse(msg.data);
-          setConnState(true, "EN VIVO · CONECTADO");
-          liveStats = data.stats || liveStats;
-          liveSystems = data.systems || liveSystems;
-          if (Array.isArray(data.events) && data.events.length) {
-            eventItems = [...data.events].reverse();
-            const last = eventItems[0];
+        const resp = await fetch(`${API_BASE}/api/telemetry/snapshot?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        setConnState(true, "EN VIVO · CONECTADO");
+        liveStats = data.stats || liveStats;
+        liveSystems = data.systems || liveSystems;
+
+        const incoming = Array.isArray(data.events) ? data.events : [];
+        if (isFirstSync) {
+          isFirstSync = false;
+          eventItems = [...incoming].reverse();
+          if (incoming.length) {
+            lastSeenId = Math.max(...incoming.map((e) => Number(e.id || 0)));
+            const latest = incoming[incoming.length - 1];
             stageBadge.textContent = "EN VIVO";
-            thoughtLine.textContent = `Último evento (${last.ts}): ${last.summary}`;
+            thoughtLine.textContent = `Último evento (${latest.ts}): ${latest.summary}`;
+            // Dispara un pulso visual del último evento real al abrir
+            if (latest.target && latest.target !== "core") fireRealImpulse(latest.target, false, true);
+            else if (latest.source && latest.source !== "core") fireRealImpulse(latest.source, true, false);
+            else igniteCortex();
           } else {
             stageBadge.textContent = "EN VIVO";
-            thoughtLine.textContent = "Conectado al T-800 real. Envía una consulta por WhatsApp o Telegram para ver las sinapsis reales.";
+            thoughtLine.textContent = "Conectado al T-800 real. Envía una consulta por WhatsApp o Telegram para ver las conexiones reales.";
+            igniteCortex();
           }
-          igniteCortex();
           renderFeed();
-        });
-        sse.addEventListener("telemetry", (msg) => {
-          setConnState(true, "EN VIVO · CONECTADO");
-          handleLiveEvent(JSON.parse(msg.data), true);
-        });
-        sse.addEventListener("ping", () => {
-          setConnState(true, "EN VIVO · CONECTADO");
-        });
-        sse.onerror = () => {
-          setConnState(false, "RECONECTANDO...");
-        };
-      } catch (e) {
-        setConnState(false, "SIN CONEXIÓN");
+          return;
+        }
+
+        // Procesa únicamente eventos NUEVOS en tiempo real
+        const fresh = incoming.filter((e) => Number(e.id || 0) > lastSeenId);
+        if (fresh.length) {
+          fresh.forEach((ev, idx) => {
+            lastSeenId = Math.max(lastSeenId, Number(ev.id || 0));
+            setTimeout(() => {
+              // Evita doble conteo porque liveStats ya viene exacto del servidor
+              eventItems.unshift(ev);
+              if (eventItems.length > 40) eventItems.pop();
+              if (ev.type === "incoming") {
+                stageBadge.textContent = "ENTRADA REAL";
+                thoughtLine.textContent = ev.summary || "Mensaje entrante...";
+                fireRealImpulse(ev.source || "whatsapp", true, false);
+              } else if (ev.type === "thinking") {
+                stageBadge.textContent = "RAZONANDO";
+                thoughtLine.textContent = ev.summary || "T-800 procesando...";
+                igniteCortex();
+              } else if (ev.type === "tool_start") {
+                stageBadge.textContent = `CONSULTA ${(ev.target || "").toUpperCase()}`;
+                thoughtLine.textContent = ev.summary || `Consultando ${ev.target}...`;
+                fireRealImpulse(ev.target, false, true);
+              } else if (ev.type === "tool_done") {
+                stageBadge.textContent = `DATOS ${(ev.source || "").toUpperCase()}`;
+                thoughtLine.textContent = `${ev.summary || "Completado"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
+                fireRealImpulse(ev.source, true, true);
+              } else if (ev.type === "reply") {
+                stageBadge.textContent = "RESPUESTA ENVIADA";
+                thoughtLine.textContent = `${ev.summary || "Enviado"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
+                igniteCortex();
+                fireRealImpulse(ev.target || "whatsapp", false, false);
+              } else if (ev.type === "scheduler") {
+                stageBadge.textContent = "MONITOR AUTO";
+                thoughtLine.textContent = ev.summary || "Sincronización en vivo";
+                fireRealImpulse(ev.source || "adminticket", true, true);
+              }
+              renderFeed();
+            }, idx * 240);
+          });
+        } else {
+          renderFeed();
+        }
+      } catch (err) {
+        setConnState(false, "RECONECTANDO...");
       }
+    }
+
+    function connectSSE() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      isFirstSync = true;
+      lastSeenId = 0;
+      setConnState(false, "CONECTANDO...");
+      pollLiveSnapshot();
+      pollTimer = setInterval(pollLiveSnapshot, 1200);
     }
 
     // Controles UI
