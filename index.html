@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>T-800 // ITEL Neural Matrix — Núcleo Cognitivo 3D en Vivo</title>
+  <title>T-800 // ITEL Neural Matrix — Núcleo Cognitivo 3D Evolutivo</title>
   <style>
     :root {
       --bg: #020101;
@@ -14,9 +14,9 @@
       --ivory: #fffbeb;
       --emerald: #34d399;
       --crimson: #f87171;
-      --panel: rgba(8, 6, 4, 0.78);
+      --panel: rgba(8, 6, 4, 0.80);
       --border: rgba(245, 176, 65, 0.24);
-      --border-strong: rgba(253, 230, 138, 0.52);
+      --border-strong: rgba(253, 230, 138, 0.55);
       --mono: ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace;
       --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -34,7 +34,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Capas de renderizado 3D WebGL + HUD vectorial sincronizado */
     canvas.stage-layer {
       position: fixed;
       inset: 0;
@@ -42,25 +41,18 @@
       height: 100vh;
       display: block;
     }
-    #gl-stage {
-      z-index: 1;
-      cursor: grab;
-    }
+    #gl-stage { z-index: 1; cursor: grab; }
     #gl-stage:active { cursor: grabbing; }
-    #hud-stage {
-      z-index: 2;
-      pointer-events: none;
-    }
+    #hud-stage { z-index: 2; pointer-events: none; }
 
     .glass {
       background: var(--panel);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 230, 138, 0.08);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(253, 230, 138, 0.08);
     }
 
-    /* Barra superior ejecutiva minimalista */
     .hud-top {
       position: fixed;
       top: 14px;
@@ -80,7 +72,7 @@
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       flex-wrap: wrap;
     }
 
@@ -108,11 +100,23 @@
       letter-spacing: 0.08em;
     }
 
+    .gen-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      color: var(--gold-bright);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
     .matrix-meta {
       font-family: var(--mono);
       font-size: 11px;
-      letter-spacing: 0.06em;
-      color: rgba(253, 230, 138, 0.62);
+      letter-spacing: 0.05em;
+      color: rgba(253, 230, 138, 0.65);
       padding-left: 10px;
       border-left: 1px solid rgba(245, 176, 65, 0.22);
     }
@@ -183,13 +187,13 @@
       color: #fffbeb;
     }
 
-    /* Panel lateral derecho de telemetría real en vivo */
+    /* Panel lateral derecho de telemetría real + evolución cognitiva */
     .feed-panel {
       position: fixed;
       top: 70px;
       right: 16px;
       bottom: 66px;
-      width: 318px;
+      width: 332px;
       z-index: 12;
       border-radius: 10px;
       display: flex;
@@ -199,31 +203,62 @@
     }
     body.feed-hidden .feed-panel,
     body.tv-mode .feed-panel {
-      transform: translateX(350px);
+      transform: translateX(365px);
       opacity: 0;
       pointer-events: none;
     }
 
     .feed-head {
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-bottom: 1px solid rgba(245, 176, 65, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.08em;
       color: var(--gold);
     }
 
-    /* Matriz compacta de 8 lóbulos / subsistemas interactivos */
+    /* Barra de evolución real de memoria / catálogo / proyectos */
+    .evo-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(245, 176, 65, 0.15);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), rgba(180, 83, 9, 0.04));
+      font-family: var(--mono);
+    }
+    .evo-cell {
+      text-align: center;
+      padding: 3px 2px;
+      border-radius: 5px;
+      background: rgba(12, 8, 4, 0.6);
+      border: 1px solid rgba(245, 176, 65, 0.14);
+    }
+    .evo-val {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .evo-lbl {
+      display: block;
+      font-size: 8.5px;
+      color: rgba(253, 230, 138, 0.58);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Matriz compacta de 11 lóbulos / subsistemas interactivos */
     .lobe-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
-      padding: 9px 10px;
+      gap: 4px;
+      padding: 8px 9px;
       border-bottom: 1px solid rgba(245, 176, 65, 0.14);
-      background: rgba(245, 158, 11, 0.03);
+      background: rgba(245, 158, 11, 0.025);
     }
     .lobe-chip {
       appearance: none;
@@ -231,25 +266,29 @@
       background: rgba(14, 10, 5, 0.72);
       border: 1px solid rgba(245, 176, 65, 0.16);
       border-radius: 6px;
-      padding: 5px 7px;
+      padding: 4px 7px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       color: rgba(255, 251, 235, 0.85);
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 9.5px;
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
+    .lobe-chip.is-new {
+      border-color: rgba(253, 230, 138, 0.34);
+      background: rgba(245, 158, 11, 0.08);
+    }
     .lobe-chip:hover {
-      border-color: rgba(253, 230, 138, 0.5);
-      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(253, 230, 138, 0.55);
+      background: rgba(245, 158, 11, 0.14);
     }
     .lobe-chip.hot {
       border-color: var(--gold-bright);
-      background: rgba(245, 158, 11, 0.22);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.26);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.34);
       color: #ffffff;
     }
     .lobe-chip .l-name {
@@ -266,22 +305,22 @@
     .feed-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       scrollbar-width: thin;
       scrollbar-color: rgba(245, 176, 65, 0.35) transparent;
     }
 
     .ev-item {
       border-radius: 7px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(245, 176, 65, 0.12);
       border-left: 2.5px solid var(--gold);
-      font-size: 12px;
-      line-height: 1.38;
+      font-size: 11.5px;
+      line-height: 1.36;
     }
     .ev-item.incoming  { border-left-color: #34d399; }
     .ev-item.thinking  { border-left-color: #fde68a; }
@@ -296,7 +335,7 @@
       justify-content: space-between;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 9.5px;
       color: rgba(253, 230, 138, 0.62);
       margin-bottom: 3px;
     }
@@ -312,7 +351,6 @@
       padding: 14px 6px;
     }
 
-    /* Barra inferior de estado cognitivo */
     .hud-bottom {
       position: fixed;
       left: 16px;
@@ -356,12 +394,11 @@
       white-space: nowrap;
     }
     .stats-meta {
-      color: rgba(253, 230, 138, 0.65);
+      color: rgba(253, 230, 138, 0.68);
       white-space: nowrap;
       font-size: 11px;
     }
 
-    /* Modo TV / Pantalla NOC */
     body.tv-mode .hud-top,
     body.tv-mode .hud-bottom {
       opacity: 0;
@@ -376,7 +413,6 @@
     }
     body.tv-mode .tv-exit { display: block; }
 
-    /* Diálogo nativo <dialog> para configurar servidor */
     dialog.cfg-dialog {
       margin: auto;
       width: min(500px, 92vw);
@@ -425,8 +461,8 @@
     }
 
     @media (max-width: 900px) {
-      .matrix-meta { display: none; }
-      .feed-panel { width: calc(100vw - 32px); top: auto; height: 42vh; bottom: 68px; }
+      .matrix-meta, .gen-badge { display: none; }
+      .feed-panel { width: calc(100vw - 32px); top: auto; height: 46vh; bottom: 68px; }
     }
   </style>
 </head>
@@ -440,14 +476,15 @@
         <span class="brand-core-dot"></span>
         <span>T-800 <span class="brand-sub">// ITEL NEURAL MATRIX</span></span>
       </div>
+      <span id="gen-badge" class="gen-badge">GEN 3.5</span>
       <span id="conn-pill" class="status-pill offline">
         <span class="status-dot"></span>
         <span id="conn-label">CONECTANDO...</span>
       </span>
-      <span id="matrix-meta" class="matrix-meta">2,680 NEURONAS · 6,400 SINAPSIS · WEBGL 3D</span>
+      <span id="matrix-meta" class="matrix-meta">4,400 NEURONAS · 16,500 CONEXIONES · 11 LÓBULOS</span>
     </div>
     <div class="controls">
-      <button id="demo-btn" class="btn primary" title="Disparar cascada sináptica en un subsistema">⚡ Impulso</button>
+      <button id="demo-btn" class="btn primary" title="Disparar cascada sináptica en un subsistema o búsqueda web">⚡ Impulso</button>
       <button id="toggle-feed" class="btn">Telemetría</button>
       <button id="config-btn" class="btn">Servidor</button>
       <button id="tv-btn" class="btn">Modo TV</button>
@@ -461,21 +498,27 @@
       <span>TELEMETRÍA SINÁPTICA EN VIVO</span>
       <span id="feed-count">0 eventos</span>
     </div>
+    <div class="evo-strip" title="Crecimiento real del cerebro de T-800 en SQLite">
+      <div class="evo-cell"><span id="evo-prices" class="evo-val">153</span><span class="evo-lbl">Precios</span></div>
+      <div class="evo-cell"><span id="evo-projects" class="evo-val">7</span><span class="evo-lbl">Proyectos</span></div>
+      <div class="evo-cell"><span id="evo-memories" class="evo-val">0</span><span class="evo-lbl">Recuerdos</span></div>
+      <div class="evo-cell"><span id="evo-lessons" class="evo-val">0</span><span class="evo-lbl">Casos IA</span></div>
+    </div>
     <div id="lobe-grid" class="lobe-grid"></div>
     <div id="feed-list" class="feed-list">
       <div class="ev-empty">
-        Esperando consultas reales de WhatsApp, Telegram o monitor de campo.<br /><br />
-        Arrastra la esfera con el mouse para rotarla 360° o usa la rueda para hacer zoom en el núcleo.
+        Esperando consultas reales de WhatsApp, Telegram, cotizaciones de proyectos o monitor de campo.<br /><br />
+        Arrastra la esfera 360° o usa la rueda para acercar el núcleo y los satélites de proveedores.
       </div>
     </div>
   </aside>
 
   <footer class="hud-bottom glass">
     <div class="stage-wrap">
-      <span id="stage-badge" class="stage-badge">NÚCLEO EN VIGILIA</span>
-      <span id="thought-line" class="thought-line">Inicializando matriz sináptica 3D de operaciones ITEL...</span>
+      <span id="stage-badge" class="stage-badge">NÚCLEO EN EXPANSIÓN</span>
+      <span id="thought-line" class="thought-line">Inicializando matriz sináptica evolutiva de 11 lóbulos ITEL...</span>
     </div>
-    <div id="stats-meta" class="stats-meta">Consultas reales: 0 · Operaciones: 0</div>
+    <div id="stats-meta" class="stats-meta">Consultas: 0 · Operaciones: 0 · 11 módulos activos</div>
   </footer>
 
   <dialog id="cfg-modal" class="cfg-dialog">
@@ -500,7 +543,7 @@
       "https://educational-liability-anatomy-collar.trycloudflare.com",
       "https://palestinian-usual-cos-provider.trycloudflare.com",
       "https://65b713b7305240.app.lhr.life",
-      "https://e324638b639dcdd4-170-84-135-25.serveousercontent.com",
+      "https://e324638b639dcdd4-17084-135-25.serveousercontent.com",
     ]);
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -511,28 +554,48 @@
     }
     let API_BASE = (urlParams.get("api") || savedApi || DEFAULT_API).replace(/\/+$/, "");
 
-    // 8 Lóbulos funcionales 3D sobre la esfera neural (índices 1..8; índice 0 = Núcleo Central)
+    // 11 Lóbulos corticales funcionales 3D (índices 1..11; índice 0 = Núcleo Central)
+    // Incluye los 3 nuevos módulos cognitivos: PROYECTOS IA, PROVEEDORES WEB y MEMORIA LTM
     const LOBES = [
-      { idx: 1, id: "whatsapp",    label: "WHATSAPP API",   short: "WhatsApp",    dir: [ 0.72,  0.34,  0.60], last: "Meta Cloud API lista",       litUntil: 0, energy: 0 },
-      { idx: 2, id: "telegram",    label: "TELEGRAM BOTS",  short: "Telegram",    dir: [ 0.68, -0.42,  0.60], last: "4 bots activos",             litUntil: 0, energy: 0 },
-      { idx: 3, id: "adminticket", label: "ADMINTICKET O&M",short: "AdminTicket", dir: [-0.74,  0.32,  0.59], last: "Cuadrillas y averías hoy",   litUntil: 0, energy: 0 },
-      { idx: 4, id: "gpon",        label: "GPON OLT",       short: "GPON OLT",    dir: [-0.84, -0.18, -0.51], last: "4 OLTs · RX dBm en vivo",    litUntil: 0, energy: 0 },
-      { idx: 5, id: "ozmap",       label: "OZMAP 400M",     short: "OZmap 400m",  dir: [ 0.08,  0.88,  0.46], last: "548 NAPs · Radio 400 m",     litUntil: 0, energy: 0 },
-      { idx: 6, id: "traccar",     label: "TRACCAR GPS",    short: "Traccar GPS", dir: [-0.46, -0.82,  0.34], last: "22 unidades GPS en vivo",    litUntil: 0, energy: 0 },
-      { idx: 7, id: "nioa",        label: "NIOA SLA N+3",   short: "NIOA N+3",    dir: [-0.36,  0.68, -0.64], last: "Survey · SLA N+3",           litUntil: 0, energy: 0 },
-      { idx: 8, id: "bodega",      label: "BODEGA DB",      short: "Bodega DB",   dir: [ 0.66, -0.30, -0.69], last: "Inventario y pedidos",       litUntil: 0, energy: 0 },
+      { idx:  1, id: "whatsapp",    label: "WHATSAPP API",     short: "WhatsApp",        dir: [ 0.78,  0.34,  0.52], last: "Meta Cloud API lista",          litUntil: 0, energy: 0, isNew: false },
+      { idx:  2, id: "telegram",    label: "TELEGRAM BOTS",    short: "Telegram",        dir: [ 0.68, -0.44,  0.58], last: "4 bots activos",                litUntil: 0, energy: 0, isNew: false },
+      { idx:  3, id: "adminticket", label: "ADMINTICKET O&M",  short: "AdminTicket",     dir: [-0.76,  0.32,  0.56], last: "Cuadrillas y averías hoy",      litUntil: 0, energy: 0, isNew: false },
+      { idx:  4, id: "gpon",        label: "GPON OLT",         short: "GPON OLT",        dir: [-0.86, -0.20, -0.46], last: "4 OLTs · RX dBm en vivo",       litUntil: 0, energy: 0, isNew: false },
+      { idx:  5, id: "ozmap",       label: "OZMAP 400M",       short: "OZmap 400m",      dir: [ 0.08,  0.90,  0.42], last: "548 NAPs · Radio 400 m",        litUntil: 0, energy: 0, isNew: false },
+      { idx:  6, id: "traccar",     label: "TRACCAR GPS",      short: "Traccar GPS",     dir: [-0.46, -0.84,  0.29], last: "22 unidades GPS en vivo",       litUntil: 0, energy: 0, isNew: false },
+      { idx:  7, id: "nioa",        label: "NIOA SLA N+3",     short: "NIOA N+3",        dir: [-0.38,  0.66, -0.64], last: "Survey · SLA N+3",              litUntil: 0, energy: 0, isNew: false },
+      { idx:  8, id: "bodega",      label: "BODEGA DB",        short: "Bodega DB",       dir: [ 0.56, -0.48, -0.67], last: "Inventario y vales fibra",      litUntil: 0, energy: 0, isNew: false },
+      { idx:  9, id: "proyectos",   label: "PROYECTOS IA",     short: "Proyectos IA",    dir: [ 0.34,  0.54,  0.77], last: "Cotizador 5 pestañas + obra",   litUntil: 0, energy: 0, isNew: true  },
+      { idx: 10, id: "proveedores", label: "PROVEEDORES WEB",  short: "Web Precios",     dir: [ 0.86,  0.14, -0.49], last: "SINSA · FETESA · EL HALCÓN",    litUntil: 0, energy: 0, isNew: true  },
+      { idx: 11, id: "memoria",     label: "MEMORIA LTM",      short: "Memoria LTM",     dir: [-0.12, -0.22, -0.96], last: "Aprendizaje continuo SQLite",   litUntil: 0, energy: 0, isNew: true  },
     ];
-    // Normalizar vectores de dirección de cada lóbulo
     for (const l of LOBES) {
       const m = Math.hypot(l.dir[0], l.dir[1], l.dir[2]) || 1;
       l.dir = [l.dir[0] / m, l.dir[1] / m, l.dir[2] / m];
     }
     const LOBE_BY_ID = Object.fromEntries(LOBES.map((l) => [l.id, l]));
 
+    // Satélites externos de proveedores de Nicaragua conectados al lóbulo PROVEEDORES WEB (radio 1.38..1.52)
+    const SUPPLIER_SATELLITES = [
+      { id: "sinsa",     label: "SINSA",      offset: [ 0.42,  0.34, -0.18] },
+      { id: "fetesa",    label: "FETESA",     offset: [ 0.46,  0.04, -0.34] },
+      { id: "elhalcon",  label: "EL HALCÓN",  offset: [ 0.38, -0.26, -0.28] },
+      { id: "comtech",   label: "COMTECH",    offset: [ 0.32,  0.28, -0.46] },
+      { id: "sevasa",    label: "SEVASA",     offset: [ 0.24, -0.08, -0.52] },
+      { id: "mastertec", label: "MASTERTEC",  offset: [ 0.30, -0.34, -0.06] },
+    ].map((s) => {
+      const base = LOBE_BY_ID.proveedores.dir;
+      const x = base[0] * 1.12 + s.offset[0];
+      const y = base[1] * 1.12 + s.offset[1];
+      const z = base[2] * 1.12 + s.offset[2];
+      return { ...s, pos: [x, y, z], energy: 0, litUntil: 0 };
+    });
+
     // DOM refs
     const glCanvas = document.getElementById("gl-stage");
     const hudCanvas = document.getElementById("hud-stage");
     const hud = hudCanvas.getContext("2d");
+    const genBadge = document.getElementById("gen-badge");
     const connPill = document.getElementById("conn-pill");
     const connLabel = document.getElementById("conn-label");
     const matrixMeta = document.getElementById("matrix-meta");
@@ -542,24 +605,42 @@
     const stageBadge = document.getElementById("stage-badge");
     const thoughtLine = document.getElementById("thought-line");
     const statsMeta = document.getElementById("stats-meta");
+    const evoPrices = document.getElementById("evo-prices");
+    const evoProjects = document.getElementById("evo-projects");
+    const evoMemories = document.getElementById("evo-memories");
+    const evoLessons = document.getElementById("evo-lessons");
 
-    // Construir chips interactivos de lóbulos en el panel derecho
     const lobeChipEls = {};
     for (const l of LOBES) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "lobe-chip";
+      btn.className = "lobe-chip" + (l.isNew ? " is-new" : "");
       btn.innerHTML = `<span class="l-name">${l.short}</span><span class="l-cnt" data-cnt="${l.id}">0</span>`;
       btn.addEventListener("click", () => {
-        fireNeuralCascade("core", l.id, `Diagnóstico sináptico manual en ${l.label}`, `LÓBULO ${l.short.toUpperCase()}`);
+        if (l.id === "proveedores") {
+          fireSupplierWebSweep("Búsqueda en vivo: SINSA · FETESA · EL HALCÓN · COMTECH · SEVASA", 640);
+        } else {
+          fireNeuralCascade("core", l.id, `Diagnóstico sináptico en ${l.label}`, `LÓBULO ${l.short.toUpperCase()}`);
+        }
       });
       lobeGrid.appendChild(btn);
       lobeChipEls[l.id] = btn;
     }
 
-    // ===================== ESTADO DE TELEMETRÍA =====================
-    let coreEnergy = 0.25;
+    // ===================== ESTADO DE TELEMETRÍA Y CRECIMIENTO =====================
+    let coreEnergy = 0.28;
     let liveStats = { total_queries: 0, total_tool_calls: 0 };
+    let evolutionState = {
+      memories_count: 0,
+      lessons_count: 0,
+      catalog_prices_count: 153,
+      projects_count: 7,
+      knowledge_units: 450,
+      generation: "GEN 3.7",
+    };
+    let activeGrowthRatio = 0.65; // crece de 0.65 hasta 1.00 dinámicamente con conocimiento real
+    let targetGrowthRatio = 0.65;
+    let sphereGrowthScale = 1.04;
     let eventItems = [];
     let lastSeenId = 0;
     let pollTimer = null;
@@ -575,33 +656,12 @@
       connLabel.textContent = text;
     }
 
-    function renderFeed() {
-      feedCount.textContent = `${eventItems.length} eventos`;
-      statsMeta.textContent = `Consultas reales: ${liveStats.total_queries || 0} · Operaciones: ${liveStats.total_tool_calls || 0}`;
-      for (const l of LOBES) {
-        const el = lobeChipEls[l.id]?.querySelector("[data-cnt]");
-        if (el) el.textContent = String(liveStats[l.id] || 0);
-      }
-      if (!eventItems.length) return;
-      feedList.innerHTML = eventItems.slice(0, 32).map((ev) => {
-        const cls = ev.status === "error" ? "error" : (ev.type || "");
-        const route = `${(ev.source || "core").toUpperCase()} → ${(ev.target || "core").toUpperCase()}`;
-        const lat = ev.latency_ms != null ? ` · ${ev.latency_ms}ms` : "";
-        return `<div class="ev-item ${cls}">
-          <div class="ev-top"><span>${ev.ts || ""} · ${route}</span><span>${ev.tool || ev.type}${lat}</span></div>
-          <div class="ev-body">${escapeHtml(ev.summary || "")}</div>
-        </div>`;
-      }).join("");
-    }
-
-    // ===================== GENERACIÓN DE RED NEURONAL 3D COMPLEX (ESTILO J.A.R.V.I.S.) =====================
-    // Semilla determinista para estructura orgánica reproducible y equilibrada
-    let rngState = 20260800;
+    // ===================== RED NEURONAL 3D EXPANDIDA (HASTA 5,200 NEURONAS + 19,000+ CONEXIONES) =====================
+    let rngState = 20261222;
     function rand() {
       rngState = (rngState * 1664525 + 1013904223) >>> 0;
       return rngState / 4294967296;
     }
-    function randSigned() { return rand() * 2 - 1; }
     function randomUnitVec() {
       const u = rand() * 2 - 1;
       const phi = rand() * Math.PI * 2;
@@ -609,116 +669,139 @@
       return [s * Math.cos(phi), u, s * Math.sin(phi)];
     }
 
-    const nodes = [];          // { x, y, z, lobe, size, phase, radial }
-    const lobeNodeLists = Array.from({ length: 9 }, () => []);
-    const edges = [];          // [a, b, lobe, weight]
+    const nodes = [];          // { x, y, z, lobe, size, phase, radial, tier } (tier 0 = base, tier 1 = expansión evolutiva)
+    const lobeNodeLists = Array.from({ length: 12 }, () => []);
+    const edges = [];          // [a, b, lobe, weight, tier]
 
-    function addNode(x, y, z, lobe, size, radial) {
+    function addNode(x, y, z, lobe, size, radial, tier = 0) {
       const idx = nodes.length;
-      nodes.push({ x, y, z, lobe, size, phase: rand() * Math.PI * 2, radial });
+      nodes.push({ x, y, z, lobe, size, phase: rand() * Math.PI * 2, radial, tier });
       lobeNodeLists[lobe].push(idx);
       return idx;
     }
 
-    // 1. Núcleo central incandescente (420 neuronas densas en 3 sub-núcleos orgánicos)
+    // 1. Núcleo central hiperdenso (520 neuronas en 5 sub-núcleos incandescentes)
     const coreHubs = [
       [0, 0, 0],
-      [0.14, 0.08, 0.06],
-      [-0.13, -0.07, 0.09],
-      [0.04, -0.12, -0.11],
+      [0.15, 0.08, 0.06],
+      [-0.14, -0.07, 0.10],
+      [0.05, -0.13, -0.11],
+      [-0.08, 0.13, -0.07],
     ];
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 520; i++) {
       const hub = coreHubs[i % coreHubs.length];
       const v = randomUnitVec();
-      const r = Math.pow(rand(), 0.58) * (i < 160 ? 0.24 : 0.37);
+      const r = Math.pow(rand(), 0.56) * (i < 200 ? 0.25 : 0.39);
       addNode(
-        hub[0] * 0.65 + v[0] * r,
-        hub[1] * 0.65 + v[1] * r,
-        hub[2] * 0.65 + v[2] * r,
+        hub[0] * 0.68 + v[0] * r,
+        hub[1] * 0.68 + v[1] * r,
+        hub[2] * 0.68 + v[2] * r,
         0,
-        1.5 + rand() * 2.4,
-        Math.min(1, r / 0.37) * 0.35
+        1.5 + rand() * 2.5,
+        Math.min(1, r / 0.39) * 0.36,
+        0
       );
     }
 
-    // 2. 8 Lóbulos corticales funcionales (215 neuronas agrupadas en ganglios por lóbulo = 1,720 neuronas)
+    // 2. 11 Lóbulos corticales (250 neuronas por lóbulo = 2,750 neuronas, más densos en Proyectos/Proveedores/Memoria)
     for (const l of LOBES) {
-      // Crear 4 micro-ganglios por cada lóbulo para dar esa textura orgánica de cúmulos dorados
-      const baseDist = 0.72;
+      const baseDist = l.isNew ? 0.79 : 0.74;
       const subClusters = [];
-      for (let c = 0; c < 4; c++) {
+      for (let c = 0; c < 5; c++) {
         const j = randomUnitVec();
-        const spread = c === 0 ? 0.0 : 0.26;
+        const spread = c === 0 ? 0.0 : 0.27;
         const cx = l.dir[0] * baseDist + j[0] * spread;
         const cy = l.dir[1] * baseDist + j[1] * spread;
         const cz = l.dir[2] * baseDist + j[2] * spread;
         const cm = Math.hypot(cx, cy, cz) || 1;
-        const shellR = 0.58 + rand() * 0.34;
+        const shellR = 0.56 + rand() * 0.42;
         subClusters.push([(cx / cm) * shellR, (cy / cm) * shellR, (cz / cm) * shellR]);
       }
 
-      for (let i = 0; i < 215; i++) {
+      const perLobe = l.isNew ? 280 : 240;
+      for (let i = 0; i < perLobe; i++) {
         const sc = subClusters[i % subClusters.length];
         const v = randomUnitVec();
-        // Mezcla de cúmulos cerrados + ramas alargadas hacia el exterior
-        const localR = i % 5 === 0 ? (0.14 + rand() * 0.24) : (Math.pow(rand(), 0.7) * 0.16);
+        const localR = i % 5 === 0 ? (0.14 + rand() * 0.26) : (Math.pow(rand(), 0.68) * 0.17);
         let nx = sc[0] + v[0] * localR;
         let ny = sc[1] + v[1] * localR;
         let nz = sc[2] + v[2] * localR;
-        // Mantener forma esférica armónica (r entre 0.38 y 1.04)
         const dist = Math.hypot(nx, ny, nz) || 1;
-        const clamped = Math.max(0.38, Math.min(1.04, dist));
+        const clamped = Math.max(0.38, Math.min(1.10, dist));
         nx = (nx / dist) * clamped;
         ny = (ny / dist) * clamped;
         nz = (nz / dist) * clamped;
-        addNode(nx, ny, nz, l.idx, 1.15 + rand() * 2.1, clamped);
+        addNode(nx, ny, nz, l.idx, 1.15 + rand() * 2.15, clamped, 0);
       }
     }
 
-    // 3. Corona exterior y puntales radiales (540 neuronas en filamentos periféricos tipo J.A.R.V.I.S.)
-    for (let i = 0; i < 540; i++) {
+    // 3. Corona periférica base (650 neuronas filamentosas en r=0.92..1.14)
+    for (let i = 0; i < 650; i++) {
       const v = randomUnitVec();
-      const shellR = 0.88 + rand() * 0.19;
-      const x = v[0] * shellR;
-      const y = v[1] * shellR;
-      const z = v[2] * shellR;
-      // Asociar al lóbulo más cercano por producto punto
+      const shellR = 0.90 + rand() * 0.22;
+      const x = v[0] * shellR, y = v[1] * shellR, z = v[2] * shellR;
       let bestLobe = 1, bestDot = -2;
       for (const l of LOBES) {
         const d = v[0] * l.dir[0] + v[1] * l.dir[1] + v[2] * l.dir[2];
         if (d > bestDot) { bestDot = d; bestLobe = l.idx; }
       }
-      addNode(x, y, z, bestLobe, 0.95 + rand() * 1.65, shellR);
+      addNode(x, y, z, bestLobe, 0.95 + rand() * 1.7, shellR, 0);
     }
 
-    // Construir miles de conexiones sinápticas reales en 3D
+    const BASE_NODE_COUNT = nodes.length;
+
+    // 4. Capas corticales de CRECIMIENTO EVOLUTIVO (1,100 neuronas extra que se activan progresivamente al aprender)
+    for (let i = 0; i < 1100; i++) {
+      const v = randomUnitVec();
+      const shellR = 0.96 + rand() * 0.26;
+      const x = v[0] * shellR, y = v[1] * shellR, z = v[2] * shellR;
+      let bestLobe = 9, bestDot = -2;
+      for (const l of LOBES) {
+        const d = v[0] * l.dir[0] + v[1] * l.dir[1] + v[2] * l.dir[2];
+        if (d > bestDot) { bestDot = d; bestLobe = l.idx; }
+      }
+      addNode(x, y, z, bestLobe, 1.0 + rand() * 1.85, shellR, 1);
+    }
+
+    // 5. Nodos de constelación externa de PROVEEDORES WEB (6 satélites + micro-cúmulos)
+    const satelliteNodeIndices = [];
+    for (const sat of SUPPLIER_SATELLITES) {
+      const centerIdx = addNode(sat.pos[0], sat.pos[1], sat.pos[2], 10, 3.0, 1.45, 0);
+      satelliteNodeIndices.push(centerIdx);
+      for (let k = 0; k < 18; k++) {
+        const j = randomUnitVec();
+        const r = 0.02 + rand() * 0.075;
+        addNode(sat.pos[0] + j[0] * r, sat.pos[1] + j[1] * r, sat.pos[2] + j[2] * r, 10, 1.0 + rand() * 1.5, 1.45, 0);
+      }
+    }
+
+    // Construcción de miles de sinapsis 3D
     const edgeSet = new Set();
     function addEdge(a, b, lobe, weight) {
       if (a === b) return;
       const lo = a < b ? a : b;
       const hi = a < b ? b : a;
-      const key = lo * 10000 + hi;
+      const key = lo * 20000 + hi;
       if (edgeSet.has(key)) return;
       edgeSet.add(key);
-      edges.push([a, b, lobe, weight]);
+      const tier = (nodes[a].tier === 1 || nodes[b].tier === 1) ? 1 : 0;
+      edges.push([a, b, lobe, weight, tier]);
     }
 
-    // A) Sinapsis locales densas dentro del núcleo y cada lóbulo (vecinos cercanos en 3D)
-    for (let lobe = 0; lobe <= 8; lobe++) {
+    // A) Sinapsis locales densas dentro del núcleo y los 11 lóbulos
+    for (let lobe = 0; lobe <= 11; lobe++) {
       const list = lobeNodeLists[lobe];
       const maxLinks = lobe === 0 ? 4 : 3;
-      const maxDistSq = lobe === 0 ? 0.045 : 0.058;
+      const maxDistSq = lobe === 0 ? 0.048 : 0.064;
       for (let i = 0; i < list.length; i++) {
         const a = list[i];
         const na = nodes[a];
         let linked = 0;
-        // Ventana local + muestreo cercano para alta velocidad y densidad orgánica
         for (let step = 1; step < list.length && linked < maxLinks; step++) {
           const b = list[(i + step * 7) % list.length];
           const nb = nodes[b];
           const dx = na.x - nb.x, dy = na.y - nb.y, dz = na.z - nb.z;
-          const d2 = dx * dx + dy * dy + dz * dz;
-          if (d2 < maxDistSq) {
+          if (dx * dx + dy * dy + dz * dz < maxDistSq) {
             addEdge(a, b, lobe, lobe === 0 ? 0.95 : 0.72);
             linked++;
           }
@@ -726,27 +809,47 @@
       }
     }
 
-    // B) Troncales radiales tálamo-corticales (del núcleo central hacia cada lóbulo y la corona exterior)
+    // B) Troncales tálamo-corticales desde el núcleo hacia los 11 lóbulos
     const coreList = lobeNodeLists[0];
-    const radialTrunks = Array.from({ length: 9 }, () => []); // listas de aristas para pulsos en vivo
-    for (let lobe = 1; lobe <= 8; lobe++) {
+    const radialTrunks = Array.from({ length: 12 }, () => []);
+    for (let lobe = 1; lobe <= 11; lobe++) {
       const list = lobeNodeLists[lobe];
-      for (let k = 0; k < 44; k++) {
+      for (let k = 0; k < 48; k++) {
         const a = coreList[Math.floor(rand() * coreList.length)];
         const b = list[Math.floor(rand() * list.length)];
         const eIdx = edges.length;
-        addEdge(a, b, lobe, 0.56);
+        addEdge(a, b, lobe, 0.58);
         if (edges.length > eIdx) radialTrunks[lobe].push(eIdx);
       }
     }
 
-    // C) Puentes cortico-corticales entre lóbulos vecinos en la cáscara externa (apariencia de malla esférica densa)
-    for (let i = 0; i < 650; i++) {
-      const a = 420 + Math.floor(rand() * (nodes.length - 420));
+    // C) Enlaces externos dedicados desde PROVEEDORES WEB y PROYECTOS IA hacia los 6 satélites (SINSA, FETESA, etc.)
+    const supplierBridgeEdges = [];
+    const provList = lobeNodeLists[10];
+    const projList = lobeNodeLists[9];
+    for (let s = 0; s < satelliteNodeIndices.length; s++) {
+      const satNode = satelliteNodeIndices[s];
+      for (let k = 0; k < 12; k++) {
+        const pNode = provList[Math.floor(rand() * Math.min(260, provList.length))];
+        const eIdx = edges.length;
+        addEdge(pNode, satNode, 10, 0.76);
+        if (edges.length > eIdx) supplierBridgeEdges.push(eIdx);
+      }
+      for (let k = 0; k < 4; k++) {
+        const pjNode = projList[Math.floor(rand() * Math.min(260, projList.length))];
+        const eIdx = edges.length;
+        addEdge(pjNode, satNode, 9, 0.52);
+        if (edges.length > eIdx) supplierBridgeEdges.push(eIdx);
+      }
+    }
+
+    // D) Puentes cortico-corticales entre lóbulos vecinos
+    for (let i = 0; i < 950; i++) {
+      const a = 520 + Math.floor(rand() * (nodes.length - 520));
       const na = nodes[a];
-      let bestB = -1, bestD2 = 0.14;
+      let bestB = -1, bestD2 = 0.16;
       for (let tries = 0; tries < 28; tries++) {
-        const b = 420 + Math.floor(rand() * (nodes.length - 420));
+        const b = 520 + Math.floor(rand() * (nodes.length - 520));
         if (nodes[b].lobe === na.lobe) continue;
         const dx = na.x - nodes[b].x, dy = na.y - nodes[b].y, dz = na.z - nodes[b].z;
         const d2 = dx * dx + dy * dy + dz * dz;
@@ -755,22 +858,45 @@
       if (bestB !== -1) addEdge(a, bestB, na.lobe, 0.45);
     }
 
-    // D) Filamentos curvos orgánicos 3D (arcos dorados envolviendo el núcleo y conectando lóbulos como J.A.R.V.I.S.)
-    const arcVerts = [];
-    for (let i = 0; i < 72; i++) {
+    // Reordenar aristas para que las base (tier 0) queden primero y las evolutivas (tier 1) al final
+    // Así podemos dibujar dinámicamente más aristas y neuronas conforme T-800 evoluciona
+    const baseEdges = edges.filter((e) => e[4] === 0);
+    const evoEdges = edges.filter((e) => e[4] === 1);
+    const orderedEdges = [...baseEdges, ...evoEdges];
+    const BASE_EDGE_COUNT = baseEdges.length;
+
+    // Reindexar radialTrunks y supplierBridgeEdges sobre orderedEdges
+    const activeTrunks = Array.from({ length: 12 }, () => []);
+    for (let i = 0; i < orderedEdges.length; i++) {
+      const [a, b, lobe] = orderedEdges[i];
+      if (nodes[a].lobe === 0 || nodes[b].lobe === 0) {
+        if (lobe >= 1 && lobe <= 11) activeTrunks[lobe].push(i);
+      }
+    }
+    const activeSupplierBridges = [];
+    const satSet = new Set(satelliteNodeIndices);
+    for (let i = 0; i < orderedEdges.length; i++) {
+      if (satSet.has(orderedEdges[i][0]) || satSet.has(orderedEdges[i][1])) {
+        activeSupplierBridges.push(i);
+      }
+    }
+
+    // E) Filamentos curvos orgánicos 3D (108 arcos envolventes + conexiones a satélites)
+    const strutVerts = [];
+    for (let i = 0; i < 108; i++) {
       const lA = LOBES[i % LOBES.length];
-      const lB = LOBES[(i + 1 + (i % 3)) % LOBES.length];
-      const rMid = 0.22 + rand() * 0.72;
+      const lB = LOBES[(i + 1 + (i % 4)) % LOBES.length];
+      const rMid = 0.24 + rand() * 0.76;
       const jitter = randomUnitVec();
-      const p0 = [lA.dir[0] * (0.45 + rand() * 0.48), lA.dir[1] * (0.45 + rand() * 0.48), lA.dir[2] * (0.45 + rand() * 0.48)];
-      const p2 = [lB.dir[0] * (0.45 + rand() * 0.48), lB.dir[1] * (0.45 + rand() * 0.48), lB.dir[2] * (0.45 + rand() * 0.48)];
+      const p0 = [lA.dir[0] * (0.48 + rand() * 0.50), lA.dir[1] * (0.48 + rand() * 0.50), lA.dir[2] * (0.48 + rand() * 0.50)];
+      const p2 = [lB.dir[0] * (0.48 + rand() * 0.50), lB.dir[1] * (0.48 + rand() * 0.50), lB.dir[2] * (0.48 + rand() * 0.50)];
       const p1 = [
-        (p0[0] + p2[0]) * 0.5 + jitter[0] * rMid * 0.55,
-        (p0[1] + p2[1]) * 0.5 + jitter[1] * rMid * 0.55,
-        (p0[2] + p2[2]) * 0.5 + jitter[2] * rMid * 0.55,
+        (p0[0] + p2[0]) * 0.5 + jitter[0] * rMid * 0.56,
+        (p0[1] + p2[1]) * 0.5 + jitter[1] * rMid * 0.56,
+        (p0[2] + p2[2]) * 0.5 + jitter[2] * rMid * 0.56,
       ];
       const steps = 16;
-      const alpha = 0.22 + rand() * 0.32;
+      const alpha = 0.20 + rand() * 0.30;
       for (let s = 0; s < steps; s++) {
         const u0 = s / steps, u1 = (s + 1) / steps;
         const evalQ = (u) => {
@@ -784,27 +910,70 @@
         const q0 = evalQ(u0), q1 = evalQ(u1);
         const fade0 = Math.sin(u0 * Math.PI) * 0.65 + 0.35;
         const fade1 = Math.sin(u1 * Math.PI) * 0.65 + 0.35;
-        arcVerts.push(q0[0], q0[1], q0[2], alpha * fade0);
-        arcVerts.push(q1[0], q1[1], q1[2], alpha * fade1);
+        strutVerts.push(q0[0], q0[1], q0[2], alpha * fade0);
+        strutVerts.push(q1[0], q1[1], q1[2], alpha * fade1);
       }
     }
-
-    // E) Puntales radiales cortos en la periferia (silueta técnica tipo J.A.R.V.I.S.)
-    const strutVerts = [...arcVerts];
-    for (let i = 0; i < 180; i++) {
+    // Puntales radiales periféricos
+    for (let i = 0; i < 230; i++) {
       const v = randomUnitVec();
-      const r0 = 0.84 + rand() * 0.14;
-      const r1 = r0 + 0.08 + rand() * 0.15;
-      const alpha = 0.28 + rand() * 0.45;
+      const r0 = 0.88 + rand() * 0.16;
+      const r1 = r0 + 0.08 + rand() * 0.17;
+      const alpha = 0.26 + rand() * 0.44;
       strutVerts.push(v[0] * r0, v[1] * r0, v[2] * r0, alpha);
-      strutVerts.push(v[0] * r1, v[1] * r1, v[2] * r1, alpha * 0.2);
+      strutVerts.push(v[0] * r1, v[1] * r1, v[2] * r1, alpha * 0.18);
     }
 
-    // Actualizar contador exacto en el HUD superior
-    const totalSynapses = edges.length + Math.floor(strutVerts.length / 8);
-    matrixMeta.textContent = `${nodes.length.toLocaleString("en-US")} NEURONAS · ${totalSynapses.toLocaleString("en-US")} CONEXIONES · WEBGL 3D`;
+    function getVisibleCounts() {
+      const evoRatio = Math.max(0.15, Math.min(1.0, activeGrowthRatio));
+      const extraNodes = Math.floor((nodes.length - BASE_NODE_COUNT) * evoRatio);
+      const extraEdges = Math.floor((orderedEdges.length - BASE_EDGE_COUNT) * evoRatio);
+      return {
+        nodeCount: BASE_NODE_COUNT + extraNodes,
+        edgeCount: BASE_EDGE_COUNT + extraEdges,
+      };
+    }
 
-    // ===================== ANILLOS GIROSCÓPICOS 3D (HOLOGRÁFICOS) =====================
+    function updateEvolutionUI(evo) {
+      if (evo && typeof evo === "object") {
+        evolutionState = { ...evolutionState, ...evo };
+      }
+      const ku = Number(evolutionState.knowledge_units || 450);
+      // Crece orgánicamente desde 0.35 hasta 1.00 conforme aumenta memoria + precios + proyectos + casos
+      targetGrowthRatio = Math.max(0.35, Math.min(1.0, 0.30 + ku / 1200));
+      sphereGrowthScale = 1.02 + Math.min(0.14, ku / 4500);
+
+      genBadge.textContent = evolutionState.generation || "GEN 3.5";
+      evoPrices.textContent = String(evolutionState.catalog_prices_count ?? 153);
+      evoProjects.textContent = String(evolutionState.projects_count ?? 7);
+      evoMemories.textContent = String(evolutionState.memories_count ?? 0);
+      evoLessons.textContent = String(evolutionState.lessons_count ?? 0);
+
+      const vis = getVisibleCounts();
+      const totalSyn = vis.edgeCount + Math.floor(strutVerts.length / 8);
+      matrixMeta.textContent = `${vis.nodeCount.toLocaleString("en-US")} NEURONAS · ${totalSyn.toLocaleString("en-US")} CONEXIONES · 11 LÓBULOS`;
+    }
+
+    function renderFeed() {
+      feedCount.textContent = `${eventItems.length} eventos`;
+      statsMeta.textContent = `Consultas: ${liveStats.total_queries || 0} · Operaciones: ${liveStats.total_tool_calls || 0} · 11 módulos`;
+      for (const l of LOBES) {
+        const el = lobeChipEls[l.id]?.querySelector("[data-cnt]");
+        if (el) el.textContent = String(liveStats[l.id] || 0);
+      }
+      if (!eventItems.length) return;
+      feedList.innerHTML = eventItems.slice(0, 34).map((ev) => {
+        const cls = ev.status === "error" ? "error" : (ev.type || "");
+        const route = `${(ev.source || "core").toUpperCase()} → ${(ev.target || "core").toUpperCase()}`;
+        const lat = ev.latency_ms != null ? ` · ${ev.latency_ms}ms` : "";
+        return `<div class="ev-item ${cls}">
+          <div class="ev-top"><span>${ev.ts || ""} · ${route}</span><span>${ev.tool || ev.type}${lat}</span></div>
+          <div class="ev-body">${escapeHtml(ev.summary || "")}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // ===================== ANILLOS GIROSCÓPICOS 3D (5 ANILLOS EXPANDIDOS) =====================
     function buildRingSegments(radius, segments, tiltX, tiltY, gapEvery, gapLen, alphaBase) {
       const out = [];
       const cx = Math.cos(tiltX), sx = Math.sin(tiltX);
@@ -814,23 +983,18 @@
         const a0 = (i / segments) * Math.PI * 2;
         const a1 = ((i + 1) / segments) * Math.PI * 2;
         const pts = [a0, a1].map((a) => {
-          let x = Math.cos(a) * radius;
-          let y = 0;
-          let z = Math.sin(a) * radius;
-          // Rotar X
+          let x = Math.cos(a) * radius, y = 0, z = Math.sin(a) * radius;
           const y1 = y * cx - z * sx;
           const z1 = y * sx + z * cx;
-          // Rotar Y
           const x2 = x * cy + z1 * sy;
           const z2 = -x * sy + z1 * cy;
           return [x2, y1, z2];
         });
         out.push(pts[0][0], pts[0][1], pts[0][2], alphaBase);
         out.push(pts[1][0], pts[1][1], pts[1][2], alphaBase);
-        // Marcas de calibración radiales cada cierto segmento
         if (i % 6 === 0) {
           const tick = 1.032;
-          out.push(pts[0][0], pts[0][1], pts[0][2], alphaBase * 1.1);
+          out.push(pts[0][0], pts[0][1], pts[0][2], alphaBase * 1.15);
           out.push(pts[0][0] * tick, pts[0][1] * tick, pts[0][2] * tick, alphaBase * 0.25);
         }
       }
@@ -838,53 +1002,103 @@
     }
 
     const ringSpecs = [
-      { data: buildRingSegments(1.16, 180,  0.42,  0.25, 18, 4, 0.34), speedY:  0.14, speedX:  0.04 },
-      { data: buildRingSegments(1.24, 210, -0.68,  0.55, 24, 7, 0.24), speedY: -0.10, speedX:  0.05 },
-      { data: buildRingSegments(1.31, 160,  1.15, -0.35, 20, 9, 0.18), speedY:  0.07, speedX: -0.04 },
-      { data: buildRingSegments(0.50, 110,  0.95,  0.80, 14, 4, 0.30), speedY: -0.26, speedX:  0.11 },
+      { data: buildRingSegments(1.22, 192,  0.42,  0.25, 18, 4, 0.34), speedY:  0.14, speedX:  0.04 },
+      { data: buildRingSegments(1.31, 210, -0.68,  0.55, 24, 7, 0.24), speedY: -0.10, speedX:  0.05 },
+      { data: buildRingSegments(1.42, 180,  1.12, -0.35, 22, 9, 0.18), speedY:  0.06, speedX: -0.04 },
+      { data: buildRingSegments(1.52, 160, -0.25, -0.90, 20, 8, 0.14), speedY: -0.05, speedX:  0.03 },
+      { data: buildRingSegments(0.52, 110,  0.95,  0.80, 14, 4, 0.30), speedY: -0.26, speedX:  0.11 },
     ];
 
-    // ===================== SISTEMA DE PULSOS SINÁPTICOS EN VIVO (480 PARTÍCULAS 3D) =====================
-    const MAX_PULSES = 480;
+    // ===================== SISTEMA DE PULSOS SINÁPTICOS EN VIVO (680 PARTÍCULAS 3D) =====================
+    const MAX_PULSES = 680;
     const pulses = [];
     for (let i = 0; i < MAX_PULSES; i++) {
-      const eIdx = Math.floor(rand() * edges.length);
       pulses.push({
-        edgeIdx: eIdx,
+        edgeIdx: Math.floor(rand() * BASE_EDGE_COUNT),
         t: rand(),
         speed: 0.006 + rand() * 0.015,
         dir: rand() < 0.5 ? 1 : -1,
-        hot: 0.0, // 0 = actividad basal dorada, 1 = cascada real incandescente blanca-dorada
-        size: 3.5 + rand() * 3.5,
+        hot: 0.0,
+        size: 3.4 + rand() * 3.5,
       });
     }
     let pulseCursor = 0;
 
     function spawnCascadeOnLobe(lobeIdx, count, dir) {
-      const list = radialTrunks[lobeIdx];
-      // Filtrar también aristas internas de ese lóbulo
+      const list = activeTrunks[lobeIdx];
+      const maxE = getVisibleCounts().edgeCount;
       for (let i = 0; i < count; i++) {
         const p = pulses[pulseCursor++ % MAX_PULSES];
         if (i < count * 0.55 && list && list.length) {
           p.edgeIdx = list[Math.floor(rand() * list.length)];
         } else {
-          // Buscar una arista del lóbulo
-          let picked = Math.floor(rand() * edges.length);
-          for (let tries = 0; tries < 18; tries++) {
-            const cand = Math.floor(rand() * edges.length);
-            if (edges[cand][2] === lobeIdx) { picked = cand; break; }
+          let picked = Math.floor(rand() * maxE);
+          for (let tries = 0; tries < 20; tries++) {
+            const cand = Math.floor(rand() * maxE);
+            if (orderedEdges[cand][2] === lobeIdx) { picked = cand; break; }
           }
           p.edgeIdx = picked;
         }
         p.t = dir > 0 ? (rand() * 0.25) : (1.0 - rand() * 0.25);
         p.dir = dir;
-        p.speed = 0.018 + rand() * 0.028;
+        p.speed = 0.019 + rand() * 0.028;
         p.hot = 1.0;
-        p.size = 6.5 + rand() * 5.5;
+        p.size = 6.5 + rand() * 5.8;
       }
     }
 
+    function fireSupplierWebSweep(summary, latencyMs) {
+      const now = performance.now();
+      coreEnergy = Math.min(1.65, coreEnergy + 0.95);
+      const prov = LOBE_BY_ID.proveedores;
+      const proj = LOBE_BY_ID.proyectos;
+      const mem = LOBE_BY_ID.memoria;
+      prov.energy = 1.65;
+      prov.litUntil = now + 6200;
+      proj.energy = 1.25;
+      proj.litUntil = now + 5400;
+      mem.energy = 0.95;
+      mem.litUntil = now + 4800;
+      if (summary) prov.last = summary.slice(0, 48);
+
+      // Iluminar los 6 satélites externos en oleada (SINSA -> FETESA -> EL HALCÓN -> COMTECH -> SEVASA -> MASTERTEC)
+      SUPPLIER_SATELLITES.forEach((sat, idx) => {
+        setTimeout(() => {
+          sat.energy = 1.6;
+          sat.litUntil = performance.now() + 5500;
+        }, idx * 140);
+      });
+
+      // Disparar impulsos hacia los satélites externos
+      if (activeSupplierBridges.length) {
+        for (let i = 0; i < 65; i++) {
+          const p = pulses[pulseCursor++ % MAX_PULSES];
+          p.edgeIdx = activeSupplierBridges[Math.floor(rand() * activeSupplierBridges.length)];
+          p.t = rand() * 0.2;
+          p.dir = 1;
+          p.speed = 0.022 + rand() * 0.03;
+          p.hot = 1.0;
+          p.size = 7.2 + rand() * 5.2;
+        }
+      }
+      spawnCascadeOnLobe(10, 45, 1);
+      spawnCascadeOnLobe(9, 28, 1);
+
+      activeCallout = {
+        lobeId: "proveedores",
+        text: (summary || "Escaneo de precios web en vivo").slice(0, 58),
+        meta: latencyMs != null ? `PROVEEDORES WEB · ${latencyMs} ms` : "PROVEEDORES WEB (6 TIENDAS)",
+        until: now + 6200,
+      };
+      stageBadge.textContent = "RASTREO WEB PRECIOS";
+      if (summary) thoughtLine.textContent = summary;
+    }
+
     function fireNeuralCascade(sourceId, targetId, summary, badgeText, latencyMs) {
+      if (sourceId === "proveedores" || targetId === "proveedores") {
+        fireSupplierWebSweep(summary, latencyMs);
+        return;
+      }
       const now = performance.now();
       coreEnergy = Math.min(1.6, coreEnergy + 0.85);
 
@@ -893,39 +1107,36 @@
       const focusLobe = dstLobe || srcLobe;
 
       if (srcLobe) {
-        srcLobe.energy = 1.25;
-        srcLobe.litUntil = now + 4500;
+        srcLobe.energy = 1.3;
+        srcLobe.litUntil = now + 4600;
         if (summary) srcLobe.last = summary.slice(0, 48);
-        spawnCascadeOnLobe(srcLobe.idx, 36, -1); // hacia el núcleo
+        spawnCascadeOnLobe(srcLobe.idx, 38, -1);
       }
       if (dstLobe) {
-        dstLobe.energy = 1.45;
-        dstLobe.litUntil = now + 5200;
+        dstLobe.energy = 1.5;
+        dstLobe.litUntil = now + 5400;
         if (summary) dstLobe.last = summary.slice(0, 48);
-        spawnCascadeOnLobe(dstLobe.idx, 54, 1);  // desde el núcleo al lóbulo objetivo
+        spawnCascadeOnLobe(dstLobe.idx, 56, 1);
       }
       if (!srcLobe && !dstLobe) {
-        // Pulso cognitivo puro en el núcleo
-        for (let k = 1; k <= 8; k++) spawnCascadeOnLobe(k, 8, 1);
+        for (let k = 1; k <= 11; k++) spawnCascadeOnLobe(k, 7, 1);
       }
 
       if (focusLobe) {
         activeCallout = {
           lobeId: focusLobe.id,
-          text: summary ? summary.slice(0, 56) : focusLobe.last,
+          text: summary ? summary.slice(0, 58) : focusLobe.last,
           meta: latencyMs != null ? `${focusLobe.label} · ${latencyMs} ms` : focusLobe.label,
-          until: now + 5200,
+          until: now + 5400,
         };
       }
       if (badgeText) stageBadge.textContent = badgeText;
       if (summary) thoughtLine.textContent = summary;
     }
 
-    // ===================== MOTOR WEBGL 3D PURO (CERO DEPENDENCIAS EXTERNAS) =====================
+    // ===================== MOTOR WEBGL 3D PURO (12 ÍNDICES DE ENERGÍA EN WEBGL1) =====================
     const gl = glCanvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" });
-    if (!gl) {
-      thoughtLine.textContent = "WebGL no disponible en este navegador.";
-    }
+    if (!gl) thoughtLine.textContent = "WebGL no disponible en este navegador.";
 
     function compileShader(type, src) {
       const sh = gl.createShader(type);
@@ -948,11 +1159,11 @@
       return p;
     }
 
-    // Función GLSL segura en WebGL1 (sin indexado dinámico de arreglos) para leer energía de los 9 lóbulos
     const LOBE_ENERGY_GLSL = `
       uniform vec3 uE0; // core, lobe1, lobe2
       uniform vec3 uE1; // lobe3, lobe4, lobe5
       uniform vec3 uE2; // lobe6, lobe7, lobe8
+      uniform vec3 uE3; // lobe9 (proyectos), lobe10 (proveedores), lobe11 (memoria)
       float getLobeEnergy(float id) {
         if (id < 0.5) return uE0.x;
         if (id < 1.5) return uE0.y;
@@ -962,11 +1173,13 @@
         if (id < 5.5) return uE1.z;
         if (id < 6.5) return uE2.x;
         if (id < 7.5) return uE2.y;
-        return uE2.z;
+        if (id < 8.5) return uE2.z;
+        if (id < 9.5) return uE3.x;
+        if (id < 10.5) return uE3.y;
+        return uE3.z;
       }
     `;
 
-    // 1) Shader para miles de conexiones sinápticas (GL_LINES)
     const edgeProg = createProgram(`
       precision highp float;
       attribute vec3 aPos;
@@ -974,19 +1187,20 @@
       attribute float aWeight;
       uniform mat4 uMVP;
       uniform float uTime;
+      uniform float uScale;
       ${LOBE_ENERGY_GLSL}
       varying float vHeat;
       varying float vAlpha;
       void main() {
-        float breathe = 1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.5);
+        float breathe = uScale * (1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.4));
         vec4 clip = uMVP * vec4(aPos * breathe, 1.0);
         gl_Position = clip;
         float e = getLobeEnergy(aLobe);
         float coreDist = length(aPos);
-        float wave = 0.5 + 0.5 * sin(uTime * 2.2 - coreDist * 5.0 + aLobe * 0.9);
-        vHeat = clamp(0.18 + (1.0 - coreDist) * 0.48 + e * 0.72 + wave * 0.14, 0.0, 1.3);
-        float depthFade = clamp(1.65 - clip.w * 0.28, 0.20, 1.0);
-        vAlpha = aWeight * (0.17 + e * 0.46 + (1.0 - min(coreDist, 1.0)) * 0.18) * depthFade;
+        float wave = 0.5 + 0.5 * sin(uTime * 2.2 - coreDist * 4.8 + aLobe * 0.85);
+        vHeat = clamp(0.18 + (1.0 - min(coreDist, 1.0)) * 0.48 + e * 0.72 + wave * 0.14, 0.0, 1.35);
+        float depthFade = clamp(1.70 - clip.w * 0.26, 0.22, 1.0);
+        vAlpha = aWeight * (0.16 + e * 0.46 + (1.0 - min(coreDist, 1.0)) * 0.17) * depthFade;
       }
     `, `
       precision highp float;
@@ -1002,7 +1216,6 @@
       }
     `);
 
-    // 2) Shader para neuronas 3D con brillo radial gaussiano incandescente (GL_POINTS)
     const nodeProg = createProgram(`
       precision highp float;
       attribute vec3 aPos;
@@ -1012,20 +1225,21 @@
       uniform mat4 uMVP;
       uniform float uTime;
       uniform float uDpr;
+      uniform float uScale;
       ${LOBE_ENERGY_GLSL}
       varying float vHeat;
       varying float vAlpha;
       void main() {
-        float breathe = 1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.5);
+        float breathe = uScale * (1.0 + 0.012 * sin(uTime * 1.4 + aPos.y * 2.4));
         vec4 clip = uMVP * vec4(aPos * breathe, 1.0);
         gl_Position = clip;
         float e = getLobeEnergy(aLobe);
         float twinkle = 0.65 + 0.35 * sin(uTime * 2.8 + aPhase);
         float coreDist = length(aPos);
-        float persp = 3.2 / max(0.8, clip.w);
-        gl_PointSize = clamp((aSize * (1.0 + e * 0.95) * (0.85 + 0.3 * twinkle)) * persp * uDpr * 2.2, 1.5, 36.0);
-        vHeat = clamp(0.28 + (1.0 - min(coreDist, 1.0)) * 0.62 + e * 0.78 + twinkle * 0.12, 0.0, 1.4);
-        vAlpha = clamp((0.38 + e * 0.55) * (0.72 + 0.28 * twinkle), 0.12, 1.0);
+        float persp = 3.3 / max(0.8, clip.w);
+        gl_PointSize = clamp((aSize * (1.0 + e * 0.95) * (0.85 + 0.3 * twinkle)) * persp * uDpr * 2.15, 1.5, 36.0);
+        vHeat = clamp(0.28 + (1.0 - min(coreDist, 1.0)) * 0.60 + e * 0.78 + twinkle * 0.12, 0.0, 1.4);
+        vAlpha = clamp((0.36 + e * 0.56) * (0.72 + 0.28 * twinkle), 0.12, 1.0);
       }
     `, `
       precision highp float;
@@ -1042,11 +1256,10 @@
         vec3 white = vec3(1.00, 0.98, 0.90);
         vec3 col = mix(amber, gold, clamp(vHeat, 0.0, 1.0));
         col = mix(col, white, clamp(core * 0.85 + (vHeat - 0.72) * 1.1, 0.0, 1.0));
-        gl_FragColor = vec4(col, (halo * 0.72 + core * 0.65) * vAlpha);
+        gl_FragColor = vec4(col, (halo * 0.70 + core * 0.65) * vAlpha);
       }
     `);
 
-    // 3) Shader para pulsos sinápticos vivos + sprites volumétricos del núcleo (GL_POINTS)
     const sparkProg = createProgram(`
       precision highp float;
       attribute vec3 aPos;
@@ -1054,12 +1267,13 @@
       attribute float aHot;
       uniform mat4 uMVP;
       uniform float uDpr;
+      uniform float uScale;
       varying float vHot;
       void main() {
-        vec4 clip = uMVP * vec4(aPos, 1.0);
+        vec4 clip = uMVP * vec4(aPos * uScale, 1.0);
         gl_Position = clip;
-        float persp = 3.2 / max(0.8, clip.w);
-        gl_PointSize = clamp(aSize * persp * uDpr * 2.4, 2.0, 160.0);
+        float persp = 3.3 / max(0.8, clip.w);
+        gl_PointSize = clamp(aSize * persp * uDpr * 2.4, 2.0, 165.0);
         vHot = aHot;
       }
     `, `
@@ -1069,7 +1283,6 @@
         vec2 uv = gl_PointCoord - 0.5;
         float d = length(uv) * 2.0;
         if (d > 1.0) discard;
-        // vHot < 0 indica halo volumétrico suave del núcleo J.A.R.V.I.S.
         if (vHot < 0.0) {
           float g = exp(-d * d * 3.4);
           float intensity = -vHot;
@@ -1086,15 +1299,15 @@
       }
     `);
 
-    // 4) Shader para anillos giroscópicos 3D y puntales radiales (GL_LINES)
     const ringProg = createProgram(`
       precision highp float;
       attribute vec3 aPos;
       attribute float aAlpha;
       uniform mat4 uMVP;
+      uniform float uScale;
       varying float vAlpha;
       void main() {
-        gl_Position = uMVP * vec4(aPos, 1.0);
+        gl_Position = uMVP * vec4(aPos * uScale, 1.0);
         vAlpha = aAlpha;
       }
     `, `
@@ -1106,10 +1319,10 @@
       }
     `);
 
-    // Subir geometría estática de aristas y neuronas a la GPU una sola vez
-    const edgeBufData = new Float32Array(edges.length * 2 * 5);
-    for (let i = 0; i < edges.length; i++) {
-      const [a, b, lobe, w] = edges[i];
+    // Subir geometría estática completa (tier 0 + tier 1 evolutivo) una sola vez
+    const edgeBufData = new Float32Array(orderedEdges.length * 2 * 5);
+    for (let i = 0; i < orderedEdges.length; i++) {
+      const [a, b, lobe, w] = orderedEdges[i];
       const na = nodes[a], nb = nodes[b];
       const o = i * 10;
       edgeBufData[o]     = na.x; edgeBufData[o + 1] = na.y; edgeBufData[o + 2] = na.z; edgeBufData[o + 3] = lobe; edgeBufData[o + 4] = w;
@@ -1141,12 +1354,11 @@
       return { vbo: b, count: r.data.length / 4, speedY: r.speedY, speedX: r.speedX };
     });
 
-    // Buffer dinámico para sprites volumétricos del núcleo (14) + pulsos sinápticos (MAX_PULSES)
-    const CORE_SPRITES = 14;
+    const CORE_SPRITES = 16;
     const sparkBufData = new Float32Array((CORE_SPRITES + MAX_PULSES) * 5);
     const sparkVBO = gl.createBuffer();
 
-    // ===================== ÁLGEBRA 3D (MATRICES MVP & PROYECCIÓN EXACTA) =====================
+    // ===================== ÁLGEBRA 3D =====================
     function mat4Mul(a, b) {
       const out = new Float32Array(16);
       for (let c = 0; c < 4; c++) {
@@ -1171,30 +1383,15 @@
       ]);
     }
     function mat4Translate(x, y, z) {
-      return new Float32Array([
-        1, 0, 0, 0,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        x, y, z, 1,
-      ]);
+      return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
     }
     function mat4RotX(a) {
       const c = Math.cos(a), s = Math.sin(a);
-      return new Float32Array([
-        1, 0, 0, 0,
-        0, c, s, 0,
-        0, -s, c, 0,
-        0, 0, 0, 1,
-      ]);
+      return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
     }
     function mat4RotY(a) {
       const c = Math.cos(a), s = Math.sin(a);
-      return new Float32Array([
-        c, 0, -s, 0,
-        0, 1, 0, 0,
-        s, 0, c, 0,
-        0, 0, 0, 1,
-      ]);
+      return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
     }
     function project3D(mvp, x, y, z, w, h) {
       const cx = mvp[0] * x + mvp[4] * y + mvp[8]  * z + mvp[12];
@@ -1202,20 +1399,19 @@
       const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
       const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
       if (cw <= 0.001) return null;
-      const nx = cx / cw, ny = cy / cw, nz = cz / cw;
       return {
-        x: (nx * 0.5 + 0.5) * w,
-        y: (0.5 - ny * 0.5) * h,
-        z: nz,
+        x: ((cx / cw) * 0.5 + 0.5) * w,
+        y: (0.5 - (cy / cw) * 0.5) * h,
+        z: cz / cw,
         w: cw,
       };
     }
 
-    // ===================== CONTROLES DE CÁMARA 3D (ÓRBITA SUAVE + ZOOM) =====================
+    // ===================== CONTROLES DE CÁMARA 3D =====================
     let W = window.innerWidth, H = window.innerHeight, DPR = 1;
     let rotY = 0.35, rotX = 0.18;
-    let velY = 0.0022, velX = 0;
-    let camDist = 3.55, targetDist = 3.55;
+    let velY = 0.0020, velX = 0;
+    let camDist = 3.85, targetDist = 3.85;
     let isDragging = false, lastPX = 0, lastPY = 0;
 
     function resize() {
@@ -1250,37 +1446,33 @@
     const endDrag = () => { isDragging = false; };
     glCanvas.addEventListener("pointerup", endDrag);
     glCanvas.addEventListener("pointercancel", endDrag);
-
     glCanvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      targetDist = Math.max(2.15, Math.min(5.6, targetDist + e.deltaY * 0.0022));
+      targetDist = Math.max(2.35, Math.min(6.2, targetDist + e.deltaY * 0.0022));
     }, { passive: false });
 
-    // ===================== CAPA 2D HUD VECTORIAL (ESTILO J.A.R.V.I.S. EJECUTIVO) =====================
+    // ===================== CAPA 2D HUD VECTORIAL =====================
     function drawOverlayHUD(mvp, tSec, nowMs) {
       hud.clearRect(0, 0, W, H);
 
       const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
       const centerProj = project3D(mvp, 0, 0, 0, W, H);
-      const cx = centerProj ? centerProj.x : (feedOpen ? (W - 330) * 0.5 : W * 0.5);
+      const cx = centerProj ? centerProj.x : (feedOpen ? (W - 340) * 0.5 : W * 0.5);
       const cy = centerProj ? centerProj.y : H * 0.5;
-      const minDim = Math.min(feedOpen ? (W - 330) : W, H);
-      const exactRimR = (1.28 / (camDist * Math.tan((21 * Math.PI) / 180))) * (H * 0.5);
-      const dialR = Math.max(115, Math.min(minDim * 0.46, exactRimR));
+      const minDim = Math.min(feedOpen ? (W - 340) : W, H);
+      const exactRimR = ((1.38 * sphereGrowthScale) / (camDist * Math.tan((21 * Math.PI) / 180))) * (H * 0.5);
+      const dialR = Math.max(120, Math.min(minDim * 0.47, exactRimR));
 
-      // 1. Marcos ópticos minimalistas estilo J.A.R.V.I.S. (idénticos a la imagen de referencia)
       hud.save();
       hud.strokeStyle = "rgba(245, 176, 65, 0.14)";
       hud.lineWidth = 1;
-      // Carriles técnicos finos superior/izquierdo/inferior
       hud.beginPath();
-      hud.moveTo(cx - minDim * 0.38, 72);
-      hud.lineTo(cx + minDim * 0.38, 72);
-      hud.moveTo(cx - minDim * 0.34, H - 70);
-      hud.lineTo(cx + minDim * 0.34, H - 70);
+      hud.moveTo(cx - minDim * 0.40, 72);
+      hud.lineTo(cx + minDim * 0.40, 72);
+      hud.moveTo(cx - minDim * 0.36, H - 70);
+      hud.lineTo(cx + minDim * 0.36, H - 70);
       hud.stroke();
 
-      // Anillo de calibración exterior 2D ultra-fino con grados giratorios
       hud.strokeStyle = "rgba(245, 176, 65, 0.11)";
       hud.beginPath();
       hud.arc(cx, cy, dialR, 0, Math.PI * 2);
@@ -1296,12 +1488,11 @@
       hud.arc(cx, cy, dialR + 6, arcStart + Math.PI, arcStart + Math.PI + 0.55);
       hud.stroke();
 
-      // Marcas de calibración finas en el anillo exterior
       hud.strokeStyle = "rgba(245, 176, 65, 0.22)";
       hud.lineWidth = 1;
-      for (let i = 0; i < 48; i++) {
-        const ang = (i / 48) * Math.PI * 2 - tSec * 0.04;
-        const len = i % 6 === 0 ? 7 : 3;
+      for (let i = 0; i < 60; i++) {
+        const ang = (i / 60) * Math.PI * 2 - tSec * 0.035;
+        const len = i % 5 === 0 ? 7 : 3;
         hud.beginPath();
         hud.moveTo(cx + Math.cos(ang) * (dialR - len), cy + Math.sin(ang) * (dialR - len));
         hud.lineTo(cx + Math.cos(ang) * dialR, cy + Math.sin(ang) * dialR);
@@ -1309,13 +1500,13 @@
       }
       hud.restore();
 
-      // 2. Retículas y etiquetas vectoriales clavadas en 3D sobre los 8 lóbulos reales de ITEL
+      // Etiquetas de los 11 lóbulos reales de ITEL
       const lobeProjected = LOBES.map((l) => {
-        const pt = project3D(mvp, l.dir[0] * 0.96, l.dir[1] * 0.96, l.dir[2] * 0.96, W, H);
+        const s = 1.02 * sphereGrowthScale;
+        const pt = project3D(mvp, l.dir[0] * s, l.dir[1] * s, l.dir[2] * s, W, H);
         return { l, pt };
       }).filter((item) => item.pt);
 
-      // Ordenar de atrás hacia adelante para transparencia limpia
       lobeProjected.sort((a, b) => b.pt.w - a.pt.w);
 
       for (const { l, pt } of lobeProjected) {
@@ -1323,17 +1514,15 @@
         const chip = lobeChipEls[l.id];
         if (chip) chip.classList.toggle("hot", isLit);
 
-        // Atenuar suavemente los lóbulos que están en la cara trasera de la esfera
-        const frontFactor = Math.max(0.18, Math.min(1.0, (camDist + 0.45 - pt.w) / 1.55));
-        const alpha = isLit ? 1.0 : frontFactor * 0.72;
-        if (alpha < 0.24 && !isLit) continue;
+        const frontFactor = Math.max(0.16, Math.min(1.0, (camDist + 0.45 - pt.w) / 1.65));
+        const alpha = isLit ? 1.0 : frontFactor * (l.isNew ? 0.85 : 0.70);
+        if (alpha < 0.26 && !isLit) continue;
 
         hud.save();
         hud.globalAlpha = alpha;
 
-        // Retícula de precisión sobre el lóbulo
-        const rDot = isLit ? 5.5 + Math.sin(tSec * 9) * 1.4 : 2.8;
-        hud.strokeStyle = isLit ? "#fffbeb" : "rgba(253, 230, 138, 0.75)";
+        const rDot = isLit ? 5.5 + Math.sin(tSec * 9) * 1.4 : (l.isNew ? 3.2 : 2.6);
+        hud.strokeStyle = isLit ? "#fffbeb" : (l.isNew ? "rgba(253, 230, 138, 0.90)" : "rgba(253, 230, 138, 0.72)");
         hud.lineWidth = isLit ? 1.5 : 1;
         hud.beginPath();
         hud.arc(pt.x, pt.y, rDot + 4, 0, Math.PI * 2);
@@ -1344,13 +1533,12 @@
         hud.arc(pt.x, pt.y, isLit ? 2.6 : 1.7, 0, Math.PI * 2);
         hud.fill();
 
-        // Línea guía limpia hacia afuera de la esfera
         const side = pt.x >= cx ? 1 : -1;
-        const elbowX = pt.x + side * (isLit ? 26 : 16);
-        const elbowY = pt.y + (pt.y < cy ? -14 : 14);
-        const endX = elbowX + side * (isLit ? 96 : 56);
+        const elbowX = pt.x + side * (isLit ? 26 : 15);
+        const elbowY = pt.y + (pt.y < cy ? -13 : 13);
+        const endX = elbowX + side * (isLit ? 96 : 54);
 
-        hud.strokeStyle = isLit ? "rgba(253, 230, 138, 0.85)" : "rgba(245, 176, 65, 0.34)";
+        hud.strokeStyle = isLit ? "rgba(253, 230, 138, 0.88)" : "rgba(245, 176, 65, 0.34)";
         hud.lineWidth = isLit ? 1.2 : 0.85;
         hud.beginPath();
         hud.moveTo(pt.x + side * (rDot + 4), pt.y);
@@ -1358,9 +1546,8 @@
         hud.lineTo(endX, elbowY);
         hud.stroke();
 
-        // Etiqueta tipográfica ejecutiva
         const count = liveStats[l.id] || 0;
-        hud.font = `${isLit ? "700" : "600"} ${isLit ? 11 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        hud.font = `${isLit ? "700" : "600"} ${isLit ? 11 : 9.8}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         hud.textAlign = side > 0 ? "left" : "right";
         hud.textBaseline = "bottom";
         hud.fillStyle = isLit ? "#ffffff" : "rgba(253, 230, 138, 0.88)";
@@ -1368,26 +1555,64 @@
         hud.fillText(titleTxt, elbowX + side * 4, elbowY - 3);
 
         if (isLit) {
-          hud.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          hud.font = "500 9.8px ui-monospace, SFMono-Regular, Menlo, monospace";
           hud.textBaseline = "top";
-          hud.fillStyle = "rgba(253, 230, 138, 0.85)";
-          const sub = l.last.length > 36 ? l.last.slice(0, 35) + "…" : l.last;
+          hud.fillStyle = "rgba(253, 230, 138, 0.86)";
+          const sub = l.last.length > 38 ? l.last.slice(0, 37) + "…" : l.last;
           hud.fillText(sub, elbowX + side * 4, elbowY + 4);
         }
         hud.restore();
       }
 
-      // 3. Callout activo con latencia exacta si hay evento reciente
+      // Satélites externos de proveedores de Nicaragua (SINSA, FETESA, EL HALCÓN, COMTECH, SEVASA, MASTERTEC)
+      const provLit = nowMs < LOBE_BY_ID.proveedores.litUntil;
+      for (const sat of SUPPLIER_SATELLITES) {
+        const sLit = provLit || nowMs < sat.litUntil;
+        const pt = project3D(
+          mvp,
+          sat.pos[0] * sphereGrowthScale,
+          sat.pos[1] * sphereGrowthScale,
+          sat.pos[2] * sphereGrowthScale,
+          W,
+          H
+        );
+        if (!pt) continue;
+        const front = Math.max(0.12, Math.min(1.0, (camDist + 0.55 - pt.w) / 1.8));
+        const a = sLit ? 0.96 : front * 0.48;
+        if (a < 0.22 && !sLit) continue;
+
+        hud.save();
+        hud.globalAlpha = a;
+        hud.fillStyle = sLit ? "#ffffff" : "#f5b041";
+        hud.beginPath();
+        hud.arc(pt.x, pt.y, sLit ? 2.6 : 1.5, 0, Math.PI * 2);
+        hud.fill();
+        if (sLit) {
+          hud.strokeStyle = "rgba(253, 230, 138, 0.85)";
+          hud.lineWidth = 1;
+          hud.beginPath();
+          hud.arc(pt.x, pt.y, 6 + Math.sin(tSec * 10) * 1.2, 0, Math.PI * 2);
+          hud.stroke();
+        }
+        hud.font = `${sLit ? "700" : "500"} ${sLit ? 9.5 : 8.5}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        hud.fillStyle = sLit ? "#fffbeb" : "rgba(253, 230, 138, 0.72)";
+        hud.textAlign = "left";
+        hud.textBaseline = "middle";
+        hud.fillText(sat.label, pt.x + 8, pt.y);
+        hud.restore();
+      }
+
+      // Callout superior izquierdo en eventos en vivo
       if (activeCallout.lobeId && nowMs < activeCallout.until && !document.body.classList.contains("tv-mode")) {
         const rem = Math.min(1, (activeCallout.until - nowMs) / 700);
         hud.save();
         hud.globalAlpha = rem;
         hud.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-        hud.fillStyle = "rgba(253, 230, 138, 0.9)";
+        hud.fillStyle = "rgba(253, 230, 138, 0.92)";
         hud.textAlign = "left";
         hud.fillText(`● ACTIVO // ${activeCallout.meta}`, 24, 96);
         hud.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        hud.fillStyle = "rgba(255, 251, 235, 0.78)";
+        hud.fillStyle = "rgba(255, 251, 235, 0.80)";
         hud.fillText(activeCallout.text, 24, 113);
         hud.restore();
       }
@@ -1399,49 +1624,51 @@
     function frame(nowMs) {
       const tSec = (nowMs - startTime) * 0.001;
 
-      // Inercia suave de rotación + órbita ejecutiva continua
       if (!isDragging) {
         rotY += velY;
         rotX = Math.max(-1.25, Math.min(1.25, rotX + velX));
-        velY += (0.0021 - velY) * 0.035;
+        velY += (0.0019 - velY) * 0.035;
         velX *= 0.94;
       }
       camDist += (targetDist - camDist) * 0.09;
+      activeGrowthRatio += (targetGrowthRatio - activeGrowthRatio) * 0.04;
 
-      // Decaimiento orgánico de energía neural
-      coreEnergy = Math.max(0.22, coreEnergy * 0.986);
-      for (const l of LOBES) {
-        l.energy = Math.max(0.0, l.energy * 0.978);
-      }
+      coreEnergy = Math.max(0.24, coreEnergy * 0.986);
+      for (const l of LOBES) l.energy = Math.max(0.0, l.energy * 0.978);
+      for (const s of SUPPLIER_SATELLITES) s.energy = Math.max(0.0, s.energy * 0.975);
 
-      // Calcular centro ligeramente desplazado a la izquierda si el panel de telemetría está abierto
       const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
-      const offsetX = feedOpen ? -(330 / Math.max(1, W)) * 1.45 : 0;
+      const offsetX = feedOpen ? -(345 / Math.max(1, W)) * 1.48 : 0;
 
       const proj = mat4Perspective((42 * Math.PI) / 180, W / Math.max(1, H), 0.1, 40.0);
       const view = mat4Translate(offsetX, 0, -camDist);
       const model = mat4Mul(mat4RotX(rotX), mat4RotY(rotY));
       const mvp = mat4Mul(mat4Mul(proj, view), model);
 
+      const vis = getVisibleCounts();
+
       if (gl) {
         gl.clearColor(0.008, 0.005, 0.003, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.disable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Mezcla aditiva holográfica real (bloom natural)
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
         const e0 = [coreEnergy, LOBES[0].energy, LOBES[1].energy];
         const e1 = [LOBES[2].energy, LOBES[3].energy, LOBES[4].energy];
         const e2 = [LOBES[5].energy, LOBES[6].energy, LOBES[7].energy];
+        const e3 = [LOBES[8].energy, LOBES[9].energy, LOBES[10].energy];
 
-        // 1) Anillos giroscópicos 3D girando independientemente
+        // 1) Anillos giroscópicos y arcos envolventes
         gl.useProgram(ringProg);
         const rPosLoc = gl.getAttribLocation(ringProg, "aPos");
         const rAlpLoc = gl.getAttribLocation(ringProg, "aAlpha");
         const rMvpLoc = gl.getUniformLocation(ringProg, "uMVP");
         const rColLoc = gl.getUniformLocation(ringProg, "uColor");
+        const rSclLoc = gl.getUniformLocation(ringProg, "uScale");
         gl.enableVertexAttribArray(rPosLoc);
         gl.enableVertexAttribArray(rAlpLoc);
+        gl.uniform1f(rSclLoc, sphereGrowthScale);
         gl.uniform3f(rColLoc, 0.96, 0.68, 0.22);
 
         for (const r of ringVBOs) {
@@ -1454,7 +1681,6 @@
           gl.drawArrays(gl.LINES, 0, r.count);
         }
 
-        // Puntales radiales periféricos fijados a la esfera
         gl.uniformMatrix4fv(rMvpLoc, false, mvp);
         gl.uniform3f(rColLoc, 1.0, 0.58, 0.14);
         gl.bindBuffer(gl.ARRAY_BUFFER, strutVBO);
@@ -1464,16 +1690,18 @@
         gl.disableVertexAttribArray(rPosLoc);
         gl.disableVertexAttribArray(rAlpLoc);
 
-        // 2) Miles de filamentos sinápticos 3D
+        // 2) Sinapsis 3D (escala dinámicamente con vis.edgeCount)
         gl.useProgram(edgeProg);
         const ePosLoc = gl.getAttribLocation(edgeProg, "aPos");
         const eLobLoc = gl.getAttribLocation(edgeProg, "aLobe");
         const eWgtLoc = gl.getAttribLocation(edgeProg, "aWeight");
         gl.uniformMatrix4fv(gl.getUniformLocation(edgeProg, "uMVP"), false, mvp);
         gl.uniform1f(gl.getUniformLocation(edgeProg, "uTime"), tSec);
+        gl.uniform1f(gl.getUniformLocation(edgeProg, "uScale"), sphereGrowthScale);
         gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE0"), e0);
         gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE1"), e1);
         gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE2"), e2);
+        gl.uniform3fv(gl.getUniformLocation(edgeProg, "uE3"), e3);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, edgeVBO);
         gl.enableVertexAttribArray(ePosLoc);
@@ -1482,12 +1710,12 @@
         gl.vertexAttribPointer(ePosLoc, 3, gl.FLOAT, false, 20, 0);
         gl.vertexAttribPointer(eLobLoc, 1, gl.FLOAT, false, 20, 12);
         gl.vertexAttribPointer(eWgtLoc, 1, gl.FLOAT, false, 20, 16);
-        gl.drawArrays(gl.LINES, 0, edges.length * 2);
+        gl.drawArrays(gl.LINES, 0, vis.edgeCount * 2);
         gl.disableVertexAttribArray(ePosLoc);
         gl.disableVertexAttribArray(eLobLoc);
         gl.disableVertexAttribArray(eWgtLoc);
 
-        // 3) 2,680 neuronas incandescentes 3D
+        // 3) Neuronas 3D incandescentes (crece dinámicamente hasta 5,000+ neuronas)
         gl.useProgram(nodeProg);
         const nPosLoc = gl.getAttribLocation(nodeProg, "aPos");
         const nLobLoc = gl.getAttribLocation(nodeProg, "aLobe");
@@ -1496,9 +1724,11 @@
         gl.uniformMatrix4fv(gl.getUniformLocation(nodeProg, "uMVP"), false, mvp);
         gl.uniform1f(gl.getUniformLocation(nodeProg, "uTime"), tSec);
         gl.uniform1f(gl.getUniformLocation(nodeProg, "uDpr"), DPR);
+        gl.uniform1f(gl.getUniformLocation(nodeProg, "uScale"), sphereGrowthScale);
         gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE0"), e0);
         gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE1"), e1);
         gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE2"), e2);
+        gl.uniform3fv(gl.getUniformLocation(nodeProg, "uE3"), e3);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, nodeVBO);
         gl.enableVertexAttribArray(nPosLoc);
@@ -1509,38 +1739,36 @@
         gl.vertexAttribPointer(nLobLoc, 1, gl.FLOAT, false, 24, 12);
         gl.vertexAttribPointer(nSizLoc, 1, gl.FLOAT, false, 24, 16);
         gl.vertexAttribPointer(nPhaLoc, 1, gl.FLOAT, false, 24, 20);
-        gl.drawArrays(gl.POINTS, 0, nodes.length);
+        gl.drawArrays(gl.POINTS, 0, vis.nodeCount);
         gl.disableVertexAttribArray(nPosLoc);
         gl.disableVertexAttribArray(nLobLoc);
         gl.disableVertexAttribArray(nSizLoc);
         gl.disableVertexAttribArray(nPhaLoc);
 
-        // 4) Núcleo volumétrico incandescente + 480 impulsos sinápticos viajando por la red
+        // 4) Núcleo volumétrico + 680 impulsos eléctricos en vivo
         const pulseScale = 1.0 + Math.sin(tSec * 2.6) * 0.06 + coreEnergy * 0.25;
-        // Sprites volumétricos del núcleo central (vHot < 0 activa el shader de plasma suave)
         for (let i = 0; i < CORE_SPRITES; i++) {
           const o = i * 5;
           const ang = tSec * (0.4 + i * 0.07) + i * 1.1;
-          const rad = i === 0 ? 0.0 : (0.04 + (i % 5) * 0.045);
+          const rad = i === 0 ? 0.0 : (0.04 + (i % 5) * 0.048);
           sparkBufData[o]     = Math.cos(ang) * rad;
           sparkBufData[o + 1] = Math.sin(ang * 1.3) * rad * 0.8;
           sparkBufData[o + 2] = Math.sin(ang) * rad;
-          sparkBufData[o + 3] = (i === 0 ? 52 : (24 + (i % 4) * 10)) * pulseScale;
+          sparkBufData[o + 3] = (i === 0 ? 56 : (25 + (i % 4) * 10)) * pulseScale;
           sparkBufData[o + 4] = -(i === 0 ? 0.28 + coreEnergy * 0.14 : 0.10 + coreEnergy * 0.06);
         }
 
-        // Actualizar los 480 impulsos eléctricos que recorren las aristas 3D
         for (let i = 0; i < MAX_PULSES; i++) {
           const p = pulses[i];
           p.t += p.speed * p.dir;
-          if (p.t > 1 || p.t < 0) {
-            p.edgeIdx = Math.floor(rand() * edges.length);
+          if (p.t > 1 || p.t < 0 || p.edgeIdx >= vis.edgeCount) {
+            p.edgeIdx = Math.floor(rand() * vis.edgeCount);
             p.t = p.dir > 0 ? 0 : 1;
             p.hot *= 0.35;
             p.speed = 0.007 + rand() * 0.014 + p.hot * 0.018;
             p.size = 3.2 + rand() * 3.2 + p.hot * 4.5;
           }
-          const e = edges[p.edgeIdx];
+          const e = orderedEdges[p.edgeIdx];
           const na = nodes[e[0]], nb = nodes[e[1]];
           const u = p.t;
           const o = (CORE_SPRITES + i) * 5;
@@ -1557,6 +1785,7 @@
         const sHotLoc = gl.getAttribLocation(sparkProg, "aHot");
         gl.uniformMatrix4fv(gl.getUniformLocation(sparkProg, "uMVP"), false, mvp);
         gl.uniform1f(gl.getUniformLocation(sparkProg, "uDpr"), DPR);
+        gl.uniform1f(gl.getUniformLocation(sparkProg, "uScale"), sphereGrowthScale);
         gl.bindBuffer(gl.ARRAY_BUFFER, sparkVBO);
         gl.bufferData(gl.ARRAY_BUFFER, sparkBufData, gl.DYNAMIC_DRAW);
         gl.enableVertexAttribArray(sPosLoc);
@@ -1578,7 +1807,7 @@
     // ===================== INTEGRACIÓN DE TELEMETRÍA EN VIVO =====================
     function processRealEvent(ev) {
       eventItems.unshift(ev);
-      if (eventItems.length > 45) eventItems.pop();
+      if (eventItems.length > 48) eventItems.pop();
 
       const src = ev.source || "core";
       const dst = ev.target || "core";
@@ -1591,7 +1820,7 @@
         fireNeuralCascade("core", dst, ev.summary, `CONSULTA ${dst.toUpperCase()}`, ev.latency_ms);
       } else if (ev.type === "tool_done") {
         const msg = `${ev.summary || "Datos recibidos"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
-        fireNeuralCascade(src, "core", msg, `RESPUESTA ${src.toUpperCase()}`, ev.latency_ms);
+        fireNeuralCascade(src, dst === "core" ? "core" : dst, msg, `RESPUESTA ${src.toUpperCase()}`, ev.latency_ms);
       } else if (ev.type === "reply") {
         const msg = `${ev.summary || "Respuesta transmitida"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
         fireNeuralCascade("core", dst, msg, "TRANSMITIDO", ev.latency_ms);
@@ -1612,6 +1841,7 @@
         const data = await resp.json();
         setConnState(true, "EN VIVO · CONECTADO");
         liveStats = data.stats || liveStats;
+        if (data.evolution) updateEvolutionUI(data.evolution);
 
         const incoming = Array.isArray(data.events) ? data.events : [];
         if (isFirstSync) {
@@ -1625,11 +1855,11 @@
               if (l && ev.summary) l.last = ev.summary.slice(0, 48);
             }
             const latest = incoming[incoming.length - 1];
-            const sysId = latest.target && latest.target !== "core" ? latest.target : (latest.source || "adminticket");
+            const sysId = latest.target && latest.target !== "core" ? latest.target : (latest.source || "proyectos");
             fireNeuralCascade("core", sysId, `[${latest.ts}] ${latest.summary}`, "SINCRONIZADO", latest.latency_ms);
           } else {
             stageBadge.textContent = "EN VIGILIA";
-            thoughtLine.textContent = "Conectado en vivo al núcleo T-800. Envía una consulta por WhatsApp o Telegram.";
+            thoughtLine.textContent = "Conectado al núcleo evolutivo T-800 (11 lóbulos + 6 proveedores web en vivo).";
           }
           renderFeed();
           return;
@@ -1639,7 +1869,7 @@
         if (fresh.length) {
           fresh.forEach((ev, idx) => {
             lastSeenId = Math.max(lastSeenId, Number(ev.id || 0));
-            setTimeout(() => processRealEvent(ev), idx * 300);
+            setTimeout(() => processRealEvent(ev), idx * 280);
           });
         } else {
           renderFeed();
@@ -1659,10 +1889,14 @@
     }
 
     // ===================== CONTROLES UI =====================
-    let demoIdx = 0;
+    let demoIdx = 8; // Arranca demostrando los nuevos lóbulos: Proyectos -> Proveedores Web -> Memoria
     document.getElementById("demo-btn").addEventListener("click", () => {
       const target = LOBES[demoIdx++ % LOBES.length];
-      fireNeuralCascade("whatsapp", target.id, `Cascada sináptica en ${target.label} · verificación de enlaces`, `IMPULSO ${target.short.toUpperCase()}`, Math.floor(140 + Math.random() * 290));
+      if (target.id === "proveedores") {
+        fireSupplierWebSweep("Rastreo paralelo en vivo: SINSA · FETESA · EL HALCÓN · COMTECH · SEVASA", Math.floor(420 + Math.random() * 480));
+      } else {
+        fireNeuralCascade("whatsapp", target.id, `Cascada sináptica en ${target.label} · verificación de enlaces`, `IMPULSO ${target.short.toUpperCase()}`, Math.floor(140 + Math.random() * 290));
+      }
     });
 
     document.getElementById("toggle-feed").addEventListener("click", () => {
@@ -1685,7 +1919,6 @@
       if (e.key === "Escape") document.body.classList.remove("tv-mode");
     });
 
-    // Diálogo nativo <dialog> con cierre por clic en backdrop
     const cfgModal = document.getElementById("cfg-modal");
     const apiInput = document.getElementById("api-input");
     document.getElementById("config-btn").addEventListener("click", () => {
@@ -1708,6 +1941,7 @@
     });
 
     // Arranque
+    updateEvolutionUI(evolutionState);
     resize();
     window.addEventListener("resize", resize);
     connectLive();
