@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>T-800 // ITEL Red Neuronal Cósmica EN VIVO</title>
+  <title>T-800 // Bio-Androide Skynet — Estación Holográfica ITEL EN VIVO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #06010f;
+      background: #03060d;
       color: #f8fafc;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       user-select: none;
@@ -21,15 +21,13 @@
       width: 100vw;
       height: 100vh;
       display: block;
-      cursor: grab;
     }
-    canvas:active { cursor: grabbing; }
 
     .glass {
-      background: rgba(11, 4, 24, 0.68);
+      background: rgba(6, 12, 24, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(192, 132, 252, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.26);
     }
 
     .hud-top {
@@ -43,7 +41,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 12px;
       transition: opacity 0.3s ease;
     }
@@ -55,8 +53,12 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #fef08a;
+      letter-spacing: 0.08em;
+      color: #f87171;
+    }
+    .brand-sub {
+      color: #7dd3fc;
+      font-weight: 500;
     }
 
     .status-pill {
@@ -86,7 +88,7 @@
       border-radius: 999px;
       background: currentColor;
       box-shadow: 0 0 10px currentColor;
-      animation: pulse 1.6s infinite;
+      animation: pulse 1.5s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -101,9 +103,9 @@
     }
     .btn {
       appearance: none;
-      border: 1px solid rgba(192, 132, 252, 0.28);
-      background: rgba(24, 9, 44, 0.78);
-      color: #f3e8ff;
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      background: rgba(9, 20, 38, 0.80);
+      color: #e0f2fe;
       padding: 6px 10px;
       border-radius: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -112,17 +114,17 @@
       transition: all 0.2s ease;
     }
     .btn:hover {
-      border-color: #fbbf24;
-      color: #fef08a;
+      border-color: #ef4444;
+      color: #fecaca;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
     }
 
-    /* Panel lateral derecho de eventos REALES en vivo */
     .feed-panel {
       position: fixed;
-      top: 74px;
+      top: 72px;
       right: 16px;
-      bottom: 68px;
-      width: 330px;
+      bottom: 66px;
+      width: 320px;
       z-index: 12;
       border-radius: 12px;
       display: flex;
@@ -132,14 +134,14 @@
     }
     .feed-header {
       padding: 10px 12px;
-      border-bottom: 1px solid rgba(192, 132, 252, 0.2);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       font-weight: 700;
-      color: #e9d5ff;
+      color: #7dd3fc;
     }
     .feed-list {
       flex: 1;
@@ -150,22 +152,22 @@
       gap: 6px;
     }
     .feed-list::-webkit-scrollbar { width: 5px; }
-    .feed-list::-webkit-scrollbar-thumb { background: rgba(192, 132, 252, 0.35); border-radius: 4px; }
+    .feed-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 4px; }
 
     .ev-item {
       padding: 8px 10px;
       border-radius: 8px;
-      background: rgba(20, 8, 38, 0.72);
-      border-left: 3px solid #a855f7;
+      background: rgba(10, 22, 42, 0.78);
+      border-left: 3px solid #38bdf8;
       font-size: 12px;
       line-height: 1.35;
       animation: fadeIn 0.25s ease;
     }
     .ev-item.incoming { border-left-color: #10b981; }
-    .ev-item.tool_start { border-left-color: #fbbf24; }
-    .ev-item.tool_done { border-left-color: #f97316; }
+    .ev-item.tool_start { border-left-color: #ef4444; }
+    .ev-item.tool_done { border-left-color: #f59e0b; }
     .ev-item.reply { border-left-color: #38bdf8; }
-    .ev-item.scheduler { border-left-color: #c084fc; }
+    .ev-item.scheduler { border-left-color: #a855f7; }
     .ev-item.error { border-left-color: #ef4444; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateX(8px); }
@@ -177,17 +179,17 @@
       gap: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
-      color: #d8b4fe;
+      color: #93c5fd;
       margin-bottom: 3px;
     }
     .ev-body {
-      color: #fffbeb;
+      color: #f8fafc;
       word-break: break-word;
     }
     .ev-empty {
       padding: 20px 12px;
       text-align: center;
-      color: rgba(233, 213, 255, 0.7);
+      color: rgba(186, 230, 253, 0.75);
       font-size: 12px;
       line-height: 1.5;
     }
@@ -222,28 +224,29 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       font-weight: 700;
-      background: linear-gradient(135deg, #fbbf24, #f97316);
-      color: #090312;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
     }
     .thought-text {
-      color: #fffbeb;
+      color: #e0f2fe;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
     }
     .meta {
       flex-shrink: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
-      color: rgba(233, 213, 255, 0.85);
+      color: #7dd3fc;
     }
 
-    /* Modal configuración URL servidor */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(4, 1, 10, 0.72);
+      background: rgba(2, 6, 14, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
@@ -263,15 +266,15 @@
       width: 100%;
       padding: 9px 12px;
       border-radius: 8px;
-      border: 1px solid rgba(192, 132, 252, 0.4);
-      background: rgba(8, 2, 18, 0.9);
-      color: #fffbeb;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(4, 10, 22, 0.92);
+      color: #f0f9ff;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
     }
 
     body.feed-hidden .feed-panel {
-      transform: translateX(360px);
+      transform: translateX(350px);
       opacity: 0;
       pointer-events: none;
     }
@@ -291,23 +294,26 @@
     body.tv-mode .tv-exit { display: block; }
 
     @media (max-width: 900px) {
-      .feed-panel { width: calc(100vw - 32px); top: auto; height: 180px; bottom: 68px; }
+      .brand-sub { display: none; }
+      .feed-panel { width: calc(100vw - 32px); top: auto; height: 175px; bottom: 64px; }
     }
   </style>
 </head>
 <body>
-  <canvas id="cosmos"></canvas>
+  <canvas id="stage"></canvas>
 
   <header class="hud-top glass">
     <div class="brand">
-      <span>T-800 // ITEL LIVE NEURAL CORE</span>
+      <span>T-800 // CYBERDYNE MODEL 101</span>
+      <span class="brand-sub">· ESTACIÓN HOLOGRÁFICA ITEL</span>
       <span id="conn-pill" class="status-pill offline">
         <span class="dot"></span>
         <span id="conn-label">CONECTANDO...</span>
       </span>
     </div>
     <div class="controls">
-      <button id="toggle-feed" class="btn">📡 Feed en vivo</button>
+      <button id="demo-btn" class="btn" title="Ver al T-800 manipular una pantalla ahora">⚡ Probar gesto</button>
+      <button id="toggle-feed" class="btn">📡 Feed</button>
       <button id="config-btn" class="btn">🔗 Servidor</button>
       <button id="tv-btn" class="btn">📺 Modo TV</button>
     </div>
@@ -315,13 +321,13 @@
 
   <aside class="feed-panel glass">
     <div class="feed-header">
-      <span>⚡ INTERACCIONES REALES EN VIVO</span>
+      <span>⚡ OPERACIONES REALES EN VIVO</span>
       <span id="feed-count">0 eventos</span>
     </div>
     <div id="feed-list" class="feed-list">
       <div class="ev-empty">
-        Esperando consultas reales...<br /><br />
-        Envía un mensaje por <strong>WhatsApp</strong> o <strong>Telegram</strong> al <strong>T-800</strong> (ej. <em>"cuántas averías críticas hay"</em> o un pin GPS) y verás iluminarse las conexiones reales al instante.
+        T-800 en guardia operacional...<br /><br />
+        Envía una consulta por <strong>WhatsApp</strong> o <strong>Telegram</strong> y verás al bio-androide girar la vista, mover sus manos cibernéticas y activar las pantallas holográficas reales de ITEL.
       </div>
     </div>
   </aside>
@@ -330,23 +336,22 @@
 
   <footer class="hud-bottom glass">
     <div class="thought-wrap">
-      <span id="stage-badge" class="badge">ESCUCHANDO</span>
-      <span id="thought-line" class="thought-text">Conectando al flujo SSE en tiempo real del servidor T-800...</span>
+      <span id="stage-badge" class="badge">SKYNET ONLINE</span>
+      <span id="thought-line" class="thought-text">Enlazando estación holográfica T-800 con ITEL...</span>
     </div>
-    <span id="stats-meta" class="meta">Consultas: 0 · Llamadas API: 0</span>
+    <span id="stats-meta" class="meta">Consultas: 0 · Operaciones: 0</span>
   </footer>
 
-  <!-- Modal para cambiar URL del servidor (Cloudflare Tunnel / Raspberry Pi) -->
   <div id="cfg-modal" class="modal-backdrop">
     <div class="modal-card glass">
-      <div style="font-weight:700;font-size:14px;color:#fef08a;">🔗 Enlace al Servidor T-800 en Vivo</div>
-      <div style="font-size:12px;color:#e9d5ff;line-height:1.45;">
-        Pega la URL HTTPS de tu túnel Cloudflare o de tu Raspberry Pi (ej. <code>https://bot.itel.com.ni</code>). Se guarda automáticamente en este navegador.
+      <div style="font-weight:700;font-size:14px;color:#f87171;">🔗 Enlace al Servidor T-800 en Vivo</div>
+      <div style="font-size:12px;color:#bae6fd;line-height:1.45;">
+        URL HTTPS permanente de tu servidor T-800 (ngrok o Cloudflare en Raspberry Pi).
       </div>
       <input id="api-input" type="url" placeholder="https://..." />
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button id="cfg-cancel" class="btn">Cancelar</button>
-        <button id="cfg-save" class="btn" style="background:#fbbf24;color:#090312;font-weight:700;border-color:#fbbf24;">Conectar en vivo</button>
+        <button id="cfg-save" class="btn" style="background:#ef4444;color:#fff;font-weight:700;border-color:#ef4444;">Conectar</button>
       </div>
     </div>
   </div>
@@ -368,7 +373,7 @@
     }
     let API_BASE = (urlParams.get("api") || savedApi || DEFAULT_API).replace(/\/+$/, "");
 
-    const canvas = document.getElementById("cosmos");
+    const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const connPill = document.getElementById("conn-pill");
     const connLabel = document.getElementById("conn-label");
@@ -378,120 +383,48 @@
     const thoughtLine = document.getElementById("thought-line");
     const statsMeta = document.getElementById("stats-meta");
 
-    let seed = 80042;
-    function rand() {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
-
-    // 9 Super-Somas en geometría 3D balanceada (TODOS siempre visibles dentro de pantalla)
-    const SOMAS = [
-      { id: "core",        label: "T-800",       x:  0.00, y:  0.00, z:  0.00, r: 10.5, kind: "core" },
-      { id: "whatsapp",    label: "WhatsApp",    x: -1.65, y: -0.20, z:  0.35, r:  6.6, kind: "channel" },
-      { id: "telegram",    label: "Telegram",    x: -1.35, y:  0.85, z: -0.45, r:  5.8, kind: "channel" },
-      { id: "ozmap",       label: "OZmap 400m",  x:  1.45, y: -0.78, z:  0.42, r:  6.2, kind: "sys" },
-      { id: "gpon",        label: "GPON OLT",    x:  1.72, y:  0.08, z: -0.25, r:  6.4, kind: "sys" },
-      { id: "adminticket", label: "AdminTicket", x:  1.32, y:  0.88, z:  0.48, r:  6.4, kind: "sys" },
-      { id: "traccar",     label: "Traccar GPS", x:  0.22, y:  1.18, z: -0.75, r:  5.8, kind: "sys" },
-      { id: "nioa",        label: "NIOA N+3",    x:  0.34, y: -1.14, z: -0.68, r:  5.8, kind: "sys" },
-      { id: "bodega",      label: "Bodega DB",   x: -0.58, y: -1.06, z:  0.72, r:  5.4, kind: "sys" },
+    // 6 Pantallas Holográficas Flotantes 3D en arco alrededor del Bio-Androide T-800
+    const SCREENS = [
+      { id: "whatsapp",    title: "WHATSAPP / TG",  tag: "CANAL",  angle: -0.92, yOff:  0.04, accent: "#10b981", lastText: "Enlace Meta + 4 Bots OK", litUntil: 0, side: "left" },
+      { id: "adminticket", title: "ADMINTICKET",    tag: "O&M",    angle: -0.56, yOff: -0.18, accent: "#38bdf8", lastText: "Cuadrillas y averías en vivo", litUntil: 0, side: "left" },
+      { id: "gpon",        title: "GPON OLT",       tag: "OPTICA", angle: -0.22, yOff: -0.34, accent: "#f87171", lastText: "4 OLTs · RX dBm en vivo", litUntil: 0, side: "left" },
+      { id: "ozmap",       title: "OZMAP 400M",     tag: "FTTH",   angle:  0.22, yOff: -0.34, accent: "#fbbf24", lastText: "548 NAPs · Radio 400 m", litUntil: 0, side: "right" },
+      { id: "traccar",     title: "TRACCAR GPS",    tag: "FLOTA",  angle:  0.56, yOff: -0.18, accent: "#22d3ee", lastText: "22 vehículos GPS activos", litUntil: 0, side: "right" },
+      { id: "nioa",        title: "NIOA · BODEGA",  tag: "SLA N+3",angle:  0.92, yOff:  0.04, accent: "#c084fc", lastText: "Survey · SLA N+3 · Stock", litUntil: 0, side: "right" },
     ];
 
-    const NODES = SOMAS.map((s, idx) => ({
-      ...s,
-      idx,
-      isSoma: true,
-      energy: s.id === "core" ? 0.55 : 0.14,
-      litUntil: 0,
-      phase: rand() * Math.PI * 2,
-    }));
-
-    // Micro-neuronas orgánicas tejiendo filamentos entre el núcleo y cada sistema
-    for (let i = 1; i < SOMAS.length; i++) {
-      const a = SOMAS[0], b = SOMAS[i];
-      for (let k = 1; k <= 4; k++) {
-        const f = k / 5;
-        NODES.push({
-          id: `br_${i}_${k}`, label: "", isSoma: false,
-          x: a.x + (b.x - a.x) * f + (rand() - 0.5) * 0.25,
-          y: a.y + (b.y - a.y) * f + (rand() - 0.5) * 0.25,
-          z: a.z + (b.z - a.z) * f + (rand() - 0.5) * 0.25,
-          r: 1.5 + rand() * 2.0, owner: b.id, energy: 0.05, phase: rand() * Math.PI * 2,
-        });
-      }
-      for (let h = 0; h < 6; h++) {
-        const th = rand() * Math.PI * 2, ph = (rand() - 0.5) * Math.PI, d = 0.22 + rand() * 0.36;
-        NODES.push({
-          id: `hl_${i}_${h}`, label: "", isSoma: false,
-          x: b.x + Math.cos(th) * Math.cos(ph) * d,
-          y: b.y + Math.sin(ph) * d,
-          z: b.z + Math.sin(th) * Math.cos(ph) * d,
-          r: 1.0 + rand() * 1.6, owner: b.id, energy: 0.04, phase: rand() * Math.PI * 2,
-        });
-      }
+    const SCREEN_MAP = Object.fromEntries(SCREENS.map((s) => [s.id, s]));
+    // Mapeo de telegram -> pantalla 0, bodega -> pantalla 5
+    function resolveScreen(sysId) {
+      if (sysId === "telegram") return SCREEN_MAP["whatsapp"];
+      if (sysId === "bodega") return SCREEN_MAP["nioa"];
+      return SCREEN_MAP[sysId] || SCREEN_MAP["adminticket"];
     }
-
-    for (let c = 0; c < 44; c++) {
-      const th = rand() * Math.PI * 2, ph = (rand() - 0.5) * Math.PI * 0.9, rad = 1.0 + rand() * 1.35;
-      NODES.push({
-        id: `cos_${c}`, label: "", isSoma: false,
-        x: Math.cos(th) * Math.cos(ph) * rad,
-        y: Math.sin(ph) * rad * 0.78,
-        z: Math.sin(th) * Math.cos(ph) * rad,
-        r: 0.9 + rand() * 1.7, energy: 0.03, phase: rand() * Math.PI * 2,
-      });
-    }
-
-    const EDGES = [];
-    for (let i = 0; i < NODES.length; i++) {
-      const ni = NODES[i];
-      const maxLinks = ni.isSoma ? 8 : 4;
-      const cand = [];
-      for (let j = i + 1; j < NODES.length; j++) {
-        const nj = NODES[j];
-        const d = Math.hypot(ni.x - nj.x, ni.y - nj.y, ni.z - nj.z);
-        if (d < 0.85) cand.push({ j, d });
-      }
-      cand.sort((a, b) => a.d - b.d);
-      for (let k = 0; k < Math.min(maxLinks, cand.length); k++) {
-        const j = cand[k].j, nj = NODES[j];
-        EDGES.push({
-          a: i, b: j,
-          cx: (ni.x + nj.x) / 2 + (rand() - 0.5) * 0.22,
-          cy: (ni.y + nj.y) / 2 + (rand() - 0.5) * 0.22,
-          cz: (ni.z + nj.z) / 2 + (rand() - 0.5) * 0.22,
-          warm: (ni.x + nj.x) > 0,
-          energy: 0,
-        });
-      }
-    }
-
-    const AXONS = {};
-    for (let i = 1; i < SOMAS.length; i++) {
-      const a = SOMAS[0], b = SOMAS[i];
-      AXONS[b.id] = {
-        a: 0, b: i,
-        cx: (a.x + b.x) / 2 + (rand() - 0.5) * 0.30,
-        cy: (a.y + b.y) / 2 + (rand() - 0.5) * 0.30,
-        cz: (a.z + b.z) / 2 + (rand() - 0.5) * 0.30,
-        cx2: (a.x + b.x) / 2 - (rand() - 0.5) * 0.26,
-        cy2: (a.y + b.y) / 2 + (rand() - 0.5) * 0.24,
-        cz2: (a.z + b.z) / 2 - (rand() - 0.5) * 0.26,
-        litUntil: 0,
-      };
-    }
-
-    const STARS = Array.from({ length: 190 }, () => ({
-      x: (rand() - 0.5) * 7.5, y: (rand() - 0.5) * 5.2, z: (rand() - 0.5) * 5.0,
-      r: 0.5 + rand() * 1.1, tw: rand() * Math.PI * 2,
-    }));
 
     let W = window.innerWidth, H = window.innerHeight, DPR = 1;
-    let rotY = -0.10, rotX = 0.10, velY = 0.0014, zoom = 1.0;
-    let dragging = false, lastX = 0, lastY = 0;
-    let sparks = [], t = 0;
+    let t = 0;
+    let mouseNX = 0, mouseNY = 0;
+    let lookTargetX = 0, lookTargetY = 0;
+    let lookX = 0, lookY = 0;
+    let activeScreenId = null;
+    let workIntensity = 0; // 0 = vigilancia tranquila, 1 = trabajando activamente en hologramas
+
+    // Posición animada de las manos cibernéticas (izquierda y derecha)
+    let leftHand = { x: -90, y: 80, tx: -90, ty: 80 };
+    let rightHand = { x: 90, y: 80, tx: 90, ty: 80 };
+
+    // Partículas holográficas flotantes y haces de datos
+    const DUST = Array.from({ length: 95 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vy: 0.00025 + Math.random() * 0.0006,
+      r: 0.7 + Math.random() * 1.6,
+      hue: i % 3 === 0 ? "#ef4444" : "#38bdf8",
+      ph: Math.random() * Math.PI * 2,
+    }));
+    let beams = [];
+
     let liveStats = { total_queries: 0, total_tool_calls: 0 };
-    let liveSystems = {};
     let eventItems = [];
     let lastSeenId = 0;
     let pollTimer = null;
@@ -506,61 +439,81 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
 
-    function project(x, y, z) {
-      const cy = Math.cos(rotY), sy = Math.sin(rotY);
-      const cx = Math.cos(rotX), sx = Math.sin(rotX);
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      const y2 = y * cx - z1 * sx;
-      const z2 = y * sx + z1 * cx;
-
-      // Desplaza sutilmente el centro a la izquierda si el panel lateral derecho está abierto en desktop
+    function getStageCenter() {
       const feedOpen = !document.body.classList.contains("feed-hidden") && !document.body.classList.contains("tv-mode") && W > 900;
-      const usableW = feedOpen ? W - 340 : W;
-      const centerX = feedOpen ? usableW / 2 + 12 : W / 2;
-
-      const cam = 5.8 / zoom;
-      const scale = Math.min(usableW * 0.22, H * 0.28);
-      const fov = cam / Math.max(1.4, cam - z2);
-      return {
-        sx: centerX + x1 * scale * fov,
-        sy: H / 2 + y2 * scale * fov,
-        z: z2,
-        fov,
-      };
+      const usableW = feedOpen ? W - 330 : W;
+      return { cx: feedOpen ? usableW * 0.5 + 10 : W * 0.5, cy: H * 0.56, usableW };
     }
 
-    function fireRealImpulse(nodeId, toCore, warm) {
-      const nowMs = performance.now();
-      if (AXONS[nodeId]) AXONS[nodeId].litUntil = nowMs + 2800;
-      for (let i = 0; i < 8; i++) {
-        sparks.push({
-          targetId: nodeId,
-          toCore,
-          p: -i * 0.075,
-          speed: 0.022 + rand() * 0.006,
-          warm,
-          alt: i % 2 === 1,
-        });
-      }
-      for (const n of NODES) {
-        if (n.id === nodeId || n.owner === nodeId || n.id === "core") {
-          n.energy = 1.0;
-          if (n.isSoma) n.litUntil = nowMs + 3200;
+    function getScreenRects() {
+      const { cx, cy, usableW } = getStageCenter();
+      const spreadX = Math.min(usableW * 0.41, 470);
+      const spreadY = Math.min(H * 0.34, 240);
+      const baseW = Math.max(118, Math.min(182, usableW * 0.165));
+      const baseH = Math.max(76, Math.min(112, H * 0.145));
+
+      return SCREENS.map((s) => {
+        const px = cx + Math.sin(s.angle) * spreadX + mouseNX * 16;
+        const py = cy + s.yOff * spreadY * 2.1 - 36 + Math.sin(t * 1.4 + s.angle * 3) * 5 + mouseNY * 10;
+        const depth = Math.cos(s.angle); // 1 al centro, más pequeño en extremos
+        const w = baseW * (0.86 + depth * 0.16);
+        const h = baseH * (0.86 + depth * 0.16);
+        const skew = -s.angle * 0.16; // perspectiva 3D curva mirando al T-800
+        return { screen: s, x: px, y: py, w, h, skew, depth };
+      });
+    }
+
+    function activateScreen(sysId, summaryText, badgeText) {
+      const scr = resolveScreen(sysId);
+      if (!scr) return;
+      const now = performance.now();
+      scr.litUntil = now + 4200;
+      if (summaryText) scr.lastText = summaryText.slice(0, 44);
+      activeScreenId = scr.id;
+      workIntensity = 1.0;
+
+      const rects = getScreenRects();
+      const target = rects.find((r) => r.screen.id === scr.id);
+      const { cx, cy } = getStageCenter();
+      if (target) {
+        lookTargetX = Math.max(-1, Math.min(1, (target.x - cx) / 260));
+        lookTargetY = Math.max(-1, Math.min(1, (target.y - (cy - 30)) / 180));
+
+        // Mueve la mano correspondiente del T-800 hacia la pantalla holográfica activa
+        if (scr.side === "left") {
+          leftHand.tx = target.x - cx + target.w * 0.15;
+          leftHand.ty = target.y - cy + target.h * 0.42;
+          rightHand.tx = 75 + Math.sin(t * 2) * 18;
+          rightHand.ty = 55;
+        } else {
+          rightHand.tx = target.x - cx - target.w * 0.15;
+          rightHand.ty = target.y - cy + target.h * 0.42;
+          leftHand.tx = -75 + Math.cos(t * 2) * 18;
+          leftHand.ty = 55;
+        }
+
+        // Emite haces de partículas desde la consola/manos hacia el holograma
+        for (let i = 0; i < 6; i++) {
+          beams.push({
+            screenId: scr.id,
+            p: -i * 0.1,
+            speed: 0.032,
+            color: scr.accent,
+            side: scr.side,
+          });
         }
       }
+      if (badgeText) stageBadge.textContent = badgeText;
+      if (summaryText) thoughtLine.textContent = summaryText;
     }
 
-    function igniteCortex() {
-      const nowMs = performance.now();
-      NODES[0].litUntil = nowMs + 2800;
-      for (const n of NODES) if (rand() < 0.72) n.energy = Math.min(1, n.energy + 0.6 + rand() * 0.4);
-      for (const e of EDGES) if (rand() < 0.55) e.energy = Math.min(1, e.energy + 0.8);
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function renderFeed() {
       feedCount.textContent = `${eventItems.length} eventos`;
-      statsMeta.textContent = `Consultas reales: ${liveStats.total_queries || 0} · Llamadas sistemas: ${liveStats.total_tool_calls || 0}`;
+      statsMeta.textContent = `Consultas reales: ${liveStats.total_queries || 0} · Operaciones: ${liveStats.total_tool_calls || 0}`;
       if (!eventItems.length) return;
       feedList.innerHTML = eventItems.slice(0, 30).map((ev) => {
         const cls = ev.status === "error" ? "error" : (ev.type || "");
@@ -573,56 +526,33 @@
       }).join("");
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function setConnState(isLive, text) {
+      connPill.className = "status-pill " + (isLive ? "live" : "offline");
+      connLabel.textContent = text;
     }
 
-    function handleLiveEvent(ev, animate = true) {
+    function processRealEvent(ev) {
       eventItems.unshift(ev);
       if (eventItems.length > 40) eventItems.pop();
 
       if (ev.type === "incoming") {
-        liveStats.total_queries = (liveStats.total_queries || 0) + 1;
-        if (ev.channel) liveStats[ev.channel] = (liveStats[ev.channel] || 0) + 1;
+        activateScreen(ev.source || "whatsapp", ev.summary, "ENTRADA REAL");
+      } else if (ev.type === "thinking") {
+        workIntensity = 1.0;
+        stageBadge.textContent = "CPU SKYNET";
+        thoughtLine.textContent = ev.summary || "Procesando solicitud...";
       } else if (ev.type === "tool_start") {
-        liveStats.total_tool_calls = (liveStats.total_tool_calls || 0) + 1;
-        if (ev.target) liveStats[ev.target] = (liveStats[ev.target] || 0) + 1;
-      }
-
-      if (animate) {
-        if (ev.type === "incoming") {
-          stageBadge.textContent = "ENTRADA REAL";
-          thoughtLine.textContent = ev.summary || "Mensaje entrante...";
-          fireRealImpulse(ev.source || "whatsapp", true, false);
-        } else if (ev.type === "thinking") {
-          stageBadge.textContent = "RAZONANDO";
-          thoughtLine.textContent = ev.summary || "T-800 procesando...";
-          igniteCortex();
-        } else if (ev.type === "tool_start") {
-          stageBadge.textContent = `CONSULTA ${(ev.target || "").toUpperCase()}`;
-          thoughtLine.textContent = ev.summary || `Consultando ${ev.target}...`;
-          fireRealImpulse(ev.target, false, true);
-        } else if (ev.type === "tool_done") {
-          stageBadge.textContent = `DATOS ${(ev.source || "").toUpperCase()}`;
-          thoughtLine.textContent = `${ev.summary || "Completado"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
-          fireRealImpulse(ev.source, true, true);
-        } else if (ev.type === "reply") {
-          stageBadge.textContent = "RESPUESTA ENVIADA";
-          thoughtLine.textContent = `${ev.summary || "Enviado"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
-          igniteCortex();
-          fireRealImpulse(ev.target || "whatsapp", false, false);
-        } else if (ev.type === "scheduler") {
-          stageBadge.textContent = "MONITOR AUTO";
-          thoughtLine.textContent = ev.summary || "Sincronización en vivo";
-          fireRealImpulse(ev.source || "adminticket", true, true);
-        }
+        activateScreen(ev.target || "adminticket", ev.summary, `ACCESO ${(ev.target || "").toUpperCase()}`);
+      } else if (ev.type === "tool_done") {
+        const msg = `${ev.summary || "Datos recibidos"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
+        activateScreen(ev.source || "adminticket", msg, `DATOS ${(ev.source || "").toUpperCase()}`);
+      } else if (ev.type === "reply") {
+        const msg = `${ev.summary || "Respuesta transmitida"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
+        activateScreen(ev.target || "whatsapp", msg, "TRANSMITIDO");
+      } else if (ev.type === "scheduler") {
+        activateScreen(ev.source || "adminticket", ev.summary, "MONITOR CAMPO");
       }
       renderFeed();
-    }
-
-    function setConnState(isLive, text) {
-      connPill.className = "status-pill " + (isLive ? "live" : "offline");
-      connLabel.textContent = text;
     }
 
     async function pollLiveSnapshot() {
@@ -636,7 +566,6 @@
         const data = await resp.json();
         setConnState(true, "EN VIVO · CONECTADO");
         liveStats = data.stats || liveStats;
-        liveSystems = data.systems || liveSystems;
 
         const incoming = Array.isArray(data.events) ? data.events : [];
         if (isFirstSync) {
@@ -644,59 +573,28 @@
           eventItems = [...incoming].reverse();
           if (incoming.length) {
             lastSeenId = Math.max(...incoming.map((e) => Number(e.id || 0)));
+            // Actualiza el texto de cada holograma con el último evento real de ese sistema
+            for (const ev of incoming) {
+              const sid = ev.type === "tool_done" || ev.type === "scheduler" || ev.type === "incoming" ? ev.source : ev.target;
+              const scr = resolveScreen(sid);
+              if (scr && ev.summary) scr.lastText = ev.summary.slice(0, 44);
+            }
             const latest = incoming[incoming.length - 1];
-            stageBadge.textContent = "EN VIVO";
-            thoughtLine.textContent = `Último evento (${latest.ts}): ${latest.summary}`;
-            // Dispara un pulso visual del último evento real al abrir
-            if (latest.target && latest.target !== "core") fireRealImpulse(latest.target, false, true);
-            else if (latest.source && latest.source !== "core") fireRealImpulse(latest.source, true, false);
-            else igniteCortex();
+            const latestSys = latest.target && latest.target !== "core" ? latest.target : (latest.source || "adminticket");
+            activateScreen(latestSys, `[${latest.ts}] ${latest.summary}`, "EN VIVO");
           } else {
-            stageBadge.textContent = "EN VIVO";
-            thoughtLine.textContent = "Conectado al T-800 real. Envía una consulta por WhatsApp o Telegram para ver las conexiones reales.";
-            igniteCortex();
+            stageBadge.textContent = "EN GUARDIA";
+            thoughtLine.textContent = "Conectado al T-800 real. Envía una consulta por WhatsApp o Telegram.";
           }
           renderFeed();
           return;
         }
 
-        // Procesa únicamente eventos NUEVOS en tiempo real
         const fresh = incoming.filter((e) => Number(e.id || 0) > lastSeenId);
         if (fresh.length) {
           fresh.forEach((ev, idx) => {
             lastSeenId = Math.max(lastSeenId, Number(ev.id || 0));
-            setTimeout(() => {
-              // Evita doble conteo porque liveStats ya viene exacto del servidor
-              eventItems.unshift(ev);
-              if (eventItems.length > 40) eventItems.pop();
-              if (ev.type === "incoming") {
-                stageBadge.textContent = "ENTRADA REAL";
-                thoughtLine.textContent = ev.summary || "Mensaje entrante...";
-                fireRealImpulse(ev.source || "whatsapp", true, false);
-              } else if (ev.type === "thinking") {
-                stageBadge.textContent = "RAZONANDO";
-                thoughtLine.textContent = ev.summary || "T-800 procesando...";
-                igniteCortex();
-              } else if (ev.type === "tool_start") {
-                stageBadge.textContent = `CONSULTA ${(ev.target || "").toUpperCase()}`;
-                thoughtLine.textContent = ev.summary || `Consultando ${ev.target}...`;
-                fireRealImpulse(ev.target, false, true);
-              } else if (ev.type === "tool_done") {
-                stageBadge.textContent = `DATOS ${(ev.source || "").toUpperCase()}`;
-                thoughtLine.textContent = `${ev.summary || "Completado"}${ev.latency_ms != null ? ` (${ev.latency_ms} ms)` : ""}`;
-                fireRealImpulse(ev.source, true, true);
-              } else if (ev.type === "reply") {
-                stageBadge.textContent = "RESPUESTA ENVIADA";
-                thoughtLine.textContent = `${ev.summary || "Enviado"}${ev.latency_ms != null ? ` (${(ev.latency_ms / 1000).toFixed(1)} s)` : ""}`;
-                igniteCortex();
-                fireRealImpulse(ev.target || "whatsapp", false, false);
-              } else if (ev.type === "scheduler") {
-                stageBadge.textContent = "MONITOR AUTO";
-                thoughtLine.textContent = ev.summary || "Sincronización en vivo";
-                fireRealImpulse(ev.source || "adminticket", true, true);
-              }
-              renderFeed();
-            }, idx * 240);
+            setTimeout(() => processRealEvent(ev), idx * 320);
           });
         } else {
           renderFeed();
@@ -706,7 +604,7 @@
       }
     }
 
-    function connectSSE() {
+    function connectLive() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       isFirstSync = true;
       lastSeenId = 0;
@@ -715,10 +613,15 @@
       pollTimer = setInterval(pollLiveSnapshot, 2500);
     }
 
-    // Controles UI
-    document.getElementById("toggle-feed").addEventListener("click", () => {
-      document.body.classList.toggle("feed-hidden");
+    // Botón manual de prueba de gesto holográfico (no interfiere con el modo real)
+    let demoIdx = 0;
+    document.getElementById("demo-btn").addEventListener("click", () => {
+      const order = ["whatsapp", "adminticket", "gpon", "ozmap", "traccar", "nioa"];
+      const id = order[demoIdx++ % order.length];
+      activateScreen(id, `Escaneo manual de prueba en módulo ${id.toUpperCase()}`, "TEST GESTO");
     });
+
+    document.getElementById("toggle-feed").addEventListener("click", () => document.body.classList.toggle("feed-hidden"));
     document.getElementById("tv-btn").addEventListener("click", () => {
       document.body.classList.add("tv-mode");
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -741,206 +644,485 @@
       if (v) {
         API_BASE = v;
         localStorage.setItem("t800_api_base", API_BASE);
-        connectSSE();
+        connectLive();
       }
       cfgModal.classList.remove("open");
     });
 
-    // Rotación 3D y zoom
-    function onDown(x, y) { dragging = true; lastX = x; lastY = y; }
-    function onMove(x, y) {
-      if (!dragging) return;
-      const dx = x - lastX, dy = y - lastY;
-      rotY += dx * 0.0065;
-      rotX = Math.max(-0.9, Math.min(0.9, rotX + dy * 0.0065));
-      velY = dx * 0.0008;
-      lastX = x; lastY = y;
-    }
-    function onUp() { dragging = false; }
-    canvas.addEventListener("mousedown", (e) => onDown(e.clientX, e.clientY));
-    window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
-    window.addEventListener("mouseup", onUp);
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      zoom = Math.max(0.65, Math.min(1.65, zoom - e.deltaY * 0.0005));
-    }, { passive: false });
-    canvas.addEventListener("touchstart", (e) => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener("touchend", onUp);
+    window.addEventListener("mousemove", (e) => {
+      mouseNX = (e.clientX / Math.max(1, W) - 0.5) * 2;
+      mouseNY = (e.clientY / Math.max(1, H) - 0.5) * 2;
+    });
 
-    function drawNebula() {
-      const base = ctx.createLinearGradient(0, 0, W, H);
-      base.addColorStop(0, "#0e0320");
-      base.addColorStop(0.5, "#070112");
-      base.addColorStop(1, "#18040a");
-      ctx.fillStyle = base;
+    // ===================== RENDERIZADO DEL ENTORNO Y BIO-ANDROIDE T-800 =====================
+    function drawCyberRoom(cx, cy) {
+      // Fondo oscuro cibernético Skynet con luz volumétrica cenital
+      const bg = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, Math.max(W, H) * 0.72);
+      bg.addColorStop(0, "#0b1a30");
+      bg.addColorStop(0.45, "#050b18");
+      bg.addColorStop(1, "#02040a");
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      const blobs = [
-        { x: W * 0.20, y: H * 0.42, r: Math.max(W, H) * 0.36, c: "rgba(139, 92, 246, 0.22)" },
-        { x: W * 0.32, y: H * 0.72, r: Math.max(W, H) * 0.28, c: "rgba(192, 38, 211, 0.16)" },
-        { x: W * 0.66, y: H * 0.44, r: Math.max(W, H) * 0.34, c: "rgba(225, 29, 72, 0.18)" },
-        { x: W * 0.56, y: H * 0.28, r: Math.max(W, H) * 0.26, c: "rgba(245, 158, 11, 0.14)" },
-      ];
-      for (const b of blobs) {
-        const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
-        g.addColorStop(0, b.c);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-      }
-    }
+      // Halo rojo sutil detrás del T-800 cuando está procesando
+      const redGlow = ctx.createRadialGradient(cx, cy - 20, 10, cx, cy - 20, 220 + workIntensity * 80);
+      redGlow.addColorStop(0, `rgba(239, 68, 68, ${(0.12 + workIntensity * 0.16).toFixed(2)})`);
+      redGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
+      ctx.fillStyle = redGlow;
+      ctx.fillRect(0, 0, W, H);
 
-    function drawGlowOrb(x, y, radius, inner, outer) {
-      const g = ctx.createRadialGradient(x, y, 0.5, x, y, radius);
-      g.addColorStop(0, inner);
-      g.addColorStop(0.35, outer);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function render() {
-      t += 0.016;
-      const nowMs = performance.now();
-      if (!dragging) {
-        rotY += velY;
-        velY += (0.0014 - velY) * 0.025;
-      }
-
-      drawNebula();
-
-      for (const st of STARS) {
-        const p = project(st.x, st.y, st.z);
-        const a = 0.2 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2 + st.tw));
-        ctx.fillStyle = `rgba(243, 232, 255, ${a.toFixed(2)})`;
+      // Piso / mesa holográfica en perspectiva 3D
+      const deskY = cy + 125;
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.lineWidth = 1;
+      for (let i = -8; i <= 8; i++) {
         ctx.beginPath();
-        ctx.arc(p.sx, p.sy, st.r * p.fov * 0.85, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(cx + i * 38, deskY - 20);
+        ctx.lineTo(cx + i * 115, H + 40);
+        ctx.stroke();
+      }
+      for (let r = 0; r < 6; r++) {
+        const y = deskY - 12 + r * r * 11;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
       }
 
-      const proj = NODES.map((n) => {
-        n.energy = Math.max(n.id === "core" ? 0.45 : 0.05, n.energy * 0.972);
-        const br = Math.sin(t * 1.3 + n.phase) * 0.02;
-        return { n, ...project(n.x + br, n.y - br * 0.7, n.z) };
-      });
+      // Anillo proyector holográfico central sobre el escritorio
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(cx, deskY + 20, 210, 42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(239, 68, 68, ${(0.25 + workIntensity * 0.45).toFixed(2)})`;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.ellipse(cx, deskY + 20, 145, 28, 0, t * 0.6, t * 0.6 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawHolographicScreen(item, nowMs) {
+      const { screen: s, x, y, w, h, skew } = item;
+      const isLit = nowMs < s.litUntil;
+      const count = liveStats[s.id] || 0;
 
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.translate(x, y);
+      ctx.transform(1, skew, 0, 1, 0, 0);
 
-      for (const e of EDGES) {
-        e.energy *= 0.962;
-        const pa = proj[e.a], pb = proj[e.b], pc = project(e.cx, e.cy, e.cz);
-        const en = Math.max(e.energy, pa.n.energy * 0.65, pb.n.energy * 0.65);
-        const depth = Math.max(0.16, Math.min(0.88, ((pa.z + pb.z) / 2 + 2.2) / 3.8));
-        if (en > 0.38) {
-          ctx.strokeStyle = `rgba(255, 224, 150, ${(0.28 + en * 0.55).toFixed(2)})`;
-          ctx.lineWidth = 1.2 + en * 1.1;
-        } else if (e.warm) {
-          ctx.strokeStyle = `rgba(235, 92, 115, ${(depth * 0.36).toFixed(2)})`;
-          ctx.lineWidth = 0.85;
-        } else {
-          ctx.strokeStyle = `rgba(168, 85, 247, ${(depth * 0.40).toFixed(2)})`;
-          ctx.lineWidth = 0.9;
+      // Cono de proyección holográfica desde abajo
+      const cone = ctx.createLinearGradient(0, h / 2, 0, h / 2 + 120);
+      cone.addColorStop(0, isLit ? `${s.accent}38` : "rgba(56, 189, 248, 0.10)");
+      cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.44, h / 2);
+      ctx.lineTo(w * 0.44, h / 2);
+      ctx.lineTo(w * 0.14, h / 2 + 115);
+      ctx.lineTo(-w * 0.14, h / 2 + 115);
+      ctx.closePath();
+      ctx.fill();
+
+      // Panel translúcido flotante
+      ctx.fillStyle = isLit ? "rgba(12, 28, 52, 0.84)" : "rgba(7, 18, 36, 0.62)";
+      ctx.strokeStyle = isLit ? s.accent : "rgba(56, 189, 248, 0.42)";
+      ctx.lineWidth = isLit ? 2.2 : 1.1;
+      if (isLit) {
+        ctx.shadowColor = s.accent;
+        ctx.shadowBlur = 18;
+      }
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Encabezado del holograma
+      ctx.fillStyle = isLit ? `${s.accent}33` : "rgba(56, 189, 248, 0.12)";
+      ctx.fillRect(-w / 2 + 1, -h / 2 + 1, w - 2, 20);
+
+      ctx.fillStyle = isLit ? "#ffffff" : "#bae6fd";
+      ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.title, -w / 2 + 8, -h / 2 + 11);
+
+      ctx.fillStyle = s.accent;
+      ctx.textAlign = "right";
+      ctx.fillText(count > 0 ? `${count}x` : s.tag, w / 2 - 8, -h / 2 + 11);
+
+      // Micro-visualización animada única dentro de cada pantalla holográfica
+      const gx = -w / 2 + 8, gy = -h / 2 + 27, gw = w - 16, gh = h - 49;
+      ctx.save();
+      if (s.id === "gpon" || s.id === "whatsapp") {
+        // Onda oscilográfica óptica / señal de voz-chat
+        ctx.strokeStyle = s.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const px = gx + (i / 24) * gw;
+          const amp = isLit ? gh * 0.42 : gh * 0.22;
+          const py = gy + gh / 2 + Math.sin(t * (isLit ? 7 : 3) + i * 0.55) * amp * Math.sin((i / 24) * Math.PI);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
-        ctx.beginPath();
-        ctx.moveTo(pa.sx, pa.sy);
-        ctx.quadraticCurveTo(pc.sx, pc.sy, pb.sx, pb.sy);
         ctx.stroke();
-      }
-
-      for (const [tid, ax] of Object.entries(AXONS)) {
-        const pa = proj[ax.a], pb = proj[ax.b];
-        const pc1 = project(ax.cx, ax.cy, ax.cz);
-        const pc2 = project(ax.cx2, ax.cy2, ax.cz2);
-        const isLit = nowMs < ax.litUntil;
-        ctx.strokeStyle = isLit ? "rgba(253, 224, 71, 0.85)" : "rgba(192, 132, 252, 0.25)";
-        ctx.lineWidth = isLit ? 2.4 : 1.0;
-        ctx.beginPath();
-        ctx.moveTo(pa.sx, pa.sy);
-        ctx.quadraticCurveTo(pc1.sx, pc1.sy, pb.sx, pb.sy);
-        ctx.stroke();
-
-        ctx.strokeStyle = isLit ? "rgba(244, 63, 94, 0.62)" : "rgba(244, 114, 182, 0.14)";
-        ctx.lineWidth = isLit ? 1.5 : 0.7;
-        ctx.beginPath();
-        ctx.moveTo(pa.sx, pa.sy);
-        ctx.quadraticCurveTo(pc2.sx, pc2.sy, pb.sx, pb.sy);
-        ctx.stroke();
-      }
-
-      for (const item of proj) {
-        const { n, sx, sy, fov, z } = item;
-        const pulse = 1 + Math.sin(t * 2.4 + n.phase) * 0.12 + n.energy * 0.65;
-        if (n.isSoma) {
-          const isLit = n.id === "core" || nowMs < (n.litUntil || 0);
-          const haloR = (n.id === "core" ? 42 : isLit ? 32 : 20) * fov * (0.95 + n.energy * 0.35);
-          const outer = n.id === "core"
-            ? "rgba(251, 191, 36, 0.68)"
-            : n.kind === "channel"
-              ? "rgba(192, 132, 252, 0.64)"
-              : "rgba(249, 115, 22, 0.62)";
-          drawGlowOrb(sx, sy, haloR, "rgba(255, 251, 235, 0.98)", outer);
-        } else {
-          const r = n.r * fov * pulse * 2.3;
-          const depthA = Math.max(0.18, Math.min(0.92, (z + 2.2) / 3.5));
-          const col = n.energy > 0.38
-            ? `rgba(254, 240, 138, ${depthA.toFixed(2)})`
-            : n.x > 0
-              ? `rgba(251, 113, 133, ${(depthA * 0.72).toFixed(2)})`
-              : `rgba(192, 132, 252, ${(depthA * 0.76).toFixed(2)})`;
-          drawGlowOrb(sx, sy, r * 2.2, "rgba(255, 247, 237, 0.85)", col);
+      } else if (s.id === "ozmap") {
+        // Radar circular FTTH 400m
+        const r = Math.min(gw, gh) * 0.45;
+        const rx = gx + gw * 0.5, ry = gy + gh * 0.5;
+        ctx.strokeStyle = `${s.accent}66`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(rx, ry, r * 0.55, 0, Math.PI * 2); ctx.stroke();
+        const ang = t * (isLit ? 4 : 1.5);
+        ctx.strokeStyle = s.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.cos(ang) * r, ry + Math.sin(ang) * r); ctx.stroke();
+      } else if (s.id === "traccar") {
+        // Mapa táctico con vehículos GPS en movimiento
+        ctx.strokeStyle = "rgba(34,211,238,0.22)";
+        ctx.strokeRect(gx, gy, gw, gh);
+        for (let v = 0; v < 5; v++) {
+          const vx = gx + ((Math.sin(t * 0.7 + v * 1.9) * 0.42 + 0.5) * gw);
+          const vy = gy + ((Math.cos(t * 0.5 + v * 2.3) * 0.38 + 0.5) * gh);
+          ctx.fillStyle = s.accent;
+          ctx.beginPath(); ctx.arc(vx, vy, isLit ? 3 : 2.1, 0, Math.PI * 2); ctx.fill();
         }
-      }
-
-      sparks = sparks.filter((s) => s.p <= 1.05);
-      for (const s of sparks) {
-        s.p += s.speed;
-        if (s.p < 0 || s.p > 1) continue;
-        const ax = AXONS[s.targetId];
-        if (!ax) continue;
-        const pa = proj[ax.a], pb = proj[ax.b];
-        const pc = s.alt ? project(ax.cx2, ax.cy2, ax.cz2) : project(ax.cx, ax.cy, ax.cz);
-        const u = s.toCore ? 1 - s.p : s.p;
-        const x = (1 - u) * (1 - u) * pa.sx + 2 * (1 - u) * u * pc.sx + u * u * pb.sx;
-        const y = (1 - u) * (1 - u) * pa.sy + 2 * (1 - u) * u * pc.sy + u * u * pb.sy;
-        drawGlowOrb(x, y, 18, "rgba(255,255,255,1)", s.warm ? "rgba(251,191,36,0.9)" : "rgba(216,180,254,0.9)");
+      } else {
+        // Barras de telemetría en vivo (AdminTicket / NIOA)
+        const bars = 8;
+        const bw = (gw - (bars - 1) * 3) / bars;
+        for (let b = 0; b < bars; b++) {
+          const bh = Math.max(4, (0.28 + 0.65 * Math.abs(Math.sin(t * (isLit ? 3.5 : 1.2) + b * 0.8))) * gh);
+          ctx.fillStyle = isLit ? s.accent : `${s.accent}88`;
+          ctx.fillRect(gx + b * (bw + 3), gy + gh - bh, bw, bh);
+        }
       }
       ctx.restore();
 
-      // Etiquetas luminosas + contador real de llamadas por sistema
-      for (let i = 0; i < SOMAS.length; i++) {
-        const item = proj[i], n = item.n;
-        const isLit = n.id === "core" || nowMs < (n.litUntil || 0);
-        const count = liveStats[n.id];
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
-        ctx.shadowBlur = 7;
-        ctx.font = n.id === "core"
-          ? "700 15px ui-monospace, SFMono-Regular, Menlo, monospace"
-          : isLit
-            ? "700 13px ui-sans-serif, system-ui, sans-serif"
-            : "600 12px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillStyle = n.id === "core" ? "#fef08a" : isLit ? "#fffbeb" : "rgba(243, 232, 255, 0.92)";
-        ctx.fillText(n.label, item.sx, item.sy + (n.id === "core" ? 18 : 13));
+      // Texto de estado real al pie de la pantalla holográfica
+      ctx.fillStyle = isLit ? "#fffbeb" : "rgba(224, 242, 254, 0.78)";
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      const txt = s.lastText.length > 26 ? s.lastText.slice(0, 25) + "…" : s.lastText;
+      ctx.fillText(txt, -w / 2 + 8, h / 2 - 5);
 
-        if (n.id !== "core" && typeof count === "number") {
-          ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.fillStyle = count > 0 ? "#fde047" : "rgba(216, 180, 254, 0.65)";
-          ctx.fillText(`${count} real${count === 1 ? "" : "es"}`, item.sx, item.sy + 29);
-        }
-        ctx.restore();
+      // Scanlines sutiles sobre el holograma
+      ctx.fillStyle = "rgba(186, 230, 253, 0.04)";
+      for (let sy = -h / 2; sy < h / 2; sy += 4) ctx.fillRect(-w / 2, sy, w, 1);
+
+      ctx.restore();
+    }
+
+    function drawBioAndroidT800(cx, cy) {
+      const breathe = Math.sin(t * 2.1) * 3;
+      const baseX = cx + mouseNX * 6;
+      const baseY = cy + 28 + breathe;
+      const scale = Math.max(0.75, Math.min(1.18, Math.min(W, H) / 680));
+
+      ctx.save();
+      ctx.translate(baseX, baseY);
+      ctx.scale(scale, scale);
+
+      // --- 1. TORSO Y HOMBROS DEL BIO-ANDROIDE T-800 (Endoesqueleto + Bio-tejido) ---
+      const torsoGrad = ctx.createLinearGradient(0, -10, 0, 145);
+      torsoGrad.addColorStop(0, "#1e293b");
+      torsoGrad.addColorStop(0.5, "#0f172a");
+      torsoGrad.addColorStop(1, "#020617");
+
+      // Hombros anchos blindados
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-78, 22);
+      ctx.quadraticCurveTo(-56, -8, -22, -12);
+      ctx.lineTo(22, -12);
+      ctx.quadraticCurveTo(56, -8, 78, 22);
+      ctx.lineTo(62, 130);
+      ctx.lineTo(-62, 130);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Placas pectorales metálicas + venas bio-neuronales luminosas
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-54, 18); ctx.lineTo(-14, 34); ctx.lineTo(-18, 76); ctx.lineTo(-48, 62); ctx.closePath();
+      ctx.moveTo(54, 18); ctx.lineTo(14, 34); ctx.lineTo(18, 76); ctx.lineTo(48, 62); ctx.closePath();
+      ctx.stroke();
+
+      // Venas bio-orgánicas violetas/carmesí recorriendo el pecho del bio-androide
+      ctx.strokeStyle = `rgba(192, 132, 252, ${(0.3 + workIntensity * 0.5).toFixed(2)})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-48, 8); ctx.quadraticCurveTo(-28, 30, -10, 44);
+      ctx.moveTo(48, 8); ctx.quadraticCurveTo(28, 30, 10, 44);
+      ctx.moveTo(-36, 78); ctx.quadraticCurveTo(-18, 58, 0, 48);
+      ctx.moveTo(36, 78); ctx.quadraticCurveTo(18, 58, 0, 48);
+      ctx.stroke();
+
+      // Núcleo energético Skynet en el pecho (pulsa carmesí)
+      const coreGlow = ctx.createRadialGradient(0, 48, 2, 0, 48, 26 + workIntensity * 12);
+      coreGlow.addColorStop(0, "#ffffff");
+      coreGlow.addColorStop(0.28, "#ef4444");
+      coreGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(0, 48, 28 + workIntensity * 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#f87171";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 48, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pistones hidráulicos del cuello
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-14, -10); ctx.lineTo(-10, -34);
+      ctx.moveTo(14, -10); ctx.lineTo(10, -34);
+      ctx.stroke();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -12); ctx.lineTo(0, -32);
+      ctx.stroke();
+
+      // --- 2. CABEZA T-800 (Mitad Bio-tejido / Mitad Endoesqueleto Titanio con Ojos Rojos) ---
+      ctx.save();
+      ctx.translate(lookX * 10, -68 + lookY * 5);
+      ctx.rotate(lookX * 0.14);
+
+      // Cráneo esculpido
+      const headGrad = ctx.createLinearGradient(-28, -36, 30, 36);
+      headGrad.addColorStop(0, "#334155");
+      headGrad.addColorStop(0.45, "#1e293b");
+      headGrad.addColorStop(1, "#475569");
+      ctx.fillStyle = headGrad;
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-26, -12);
+      ctx.bezierCurveTo(-28, -42, 28, -42, 26, -12);
+      ctx.lineTo(23, 14);
+      ctx.lineTo(14, 30);
+      ctx.lineTo(-14, 30);
+      ctx.lineTo(-23, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Placa de daño cibernético (lado derecho expuesto tipo Terminator Model 101)
+      ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(3, -34);
+      ctx.lineTo(24, -14);
+      ctx.lineTo(20, 14);
+      ctx.lineTo(12, 27);
+      ctx.lineTo(2, 27);
+      ctx.lineTo(5, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pómulo / mandíbula metálica y rejilla de ventilación
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-12, 18); ctx.lineTo(12, 18);
+      ctx.moveTo(-9, 23); ctx.lineTo(9, 23);
+      ctx.stroke();
+
+      // Cejas mecánicas inclinadas
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-20, -10); ctx.lineTo(-4, -6);
+      ctx.moveTo(20, -10); ctx.lineTo(4, -6);
+      ctx.stroke();
+
+      // OJOS ÓPTICOS ROJOS TERMINATOR (siguen la pantalla activa!)
+      const eyeShiftX = lookX * 3.5;
+      const eyeShiftY = lookY * 2.0;
+      for (const ex of [-11, 11]) {
+        const eg = ctx.createRadialGradient(ex + eyeShiftX, -2 + eyeShiftY, 1, ex + eyeShiftX, -2 + eyeShiftY, 14 + workIntensity * 7);
+        eg.addColorStop(0, "#ffffff");
+        eg.addColorStop(0.25, "#ff2a2a");
+        eg.addColorStop(0.65, "rgba(239, 68, 68, 0.45)");
+        eg.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(ex + eyeShiftX, -2 + eyeShiftY, 15 + workIntensity * 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff5f5";
+        ctx.beginPath();
+        ctx.arc(ex + eyeShiftX, -2 + eyeShiftY, 2.6, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
+
+      // --- 3. BRAZOS ARTICULADOS Y MANOS CIBERNÉTICAS MANIPULANDO HOLOGRAMAS ---
+      function drawArm(shoulderX, shoulderY, handX, handY, sign) {
+        // Codo calculado con cinemática inversa simple
+        const elbowX = (shoulderX + handX) * 0.5 + sign * 36;
+        const elbowY = Math.max(shoulderY + 35, (shoulderY + handY) * 0.5 + 32);
+
+        // Brazo superior y antebrazo hidráulico
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(shoulderX, shoulderY);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        // Resalte metálico + fibra luminosa del brazo
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(shoulderX, shoulderY);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+
+        // Articulación del codo
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(elbowX, elbowY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Mano cibernética + dedos holográficos tecleando/interactuando
+        const handGlow = ctx.createRadialGradient(handX, handY, 2, handX, handY, 22 + workIntensity * 12);
+        handGlow.addColorStop(0, "rgba(186, 230, 253, 0.95)");
+        handGlow.addColorStop(0.45, "rgba(56, 189, 248, 0.45)");
+        handGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = handGlow;
+        ctx.beginPath();
+        ctx.arc(handX, handY, 22 + workIntensity * 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.6;
+        for (let f = -1; f <= 1; f++) {
+          const wiggle = Math.sin(t * (4 + workIntensity * 8) + f * 1.4) * (2 + workIntensity * 4);
+          ctx.beginPath();
+          ctx.moveTo(handX, handY);
+          ctx.lineTo(handX + f * 6 + sign * 4, handY - 12 + wiggle);
+          ctx.stroke();
+        }
+      }
+
+      drawArm(-72, 24, leftHand.x / scale, leftHand.y / scale, -1);
+      drawArm(72, 24, rightHand.x / scale, rightHand.y / scale, 1);
+
+      ctx.restore();
+    }
+
+    function render() {
+      t += 0.018;
+      const nowMs = performance.now();
+      workIntensity = Math.max(0, workIntensity * 0.988);
+
+      // Si está en reposo, el T-800 barre suavemente sus pantallas vigilando ITEL
+      if (workIntensity < 0.08) {
+        lookTargetX = Math.sin(t * 0.45) * 0.65;
+        lookTargetY = Math.cos(t * 0.35) * 0.22 - 0.15;
+        leftHand.tx = -115 + Math.sin(t * 1.1) * 16;
+        leftHand.ty = 52 + Math.cos(t * 1.3) * 8;
+        rightHand.tx = 115 + Math.cos(t * 1.0) * 16;
+        rightHand.ty = 52 + Math.sin(t * 1.2) * 8;
+      }
+
+      lookX += (lookTargetX - lookX) * 0.08;
+      lookY += (lookTargetY - lookY) * 0.08;
+      leftHand.x += (leftHand.tx - leftHand.x) * 0.10;
+      leftHand.y += (leftHand.ty - leftHand.y) * 0.10;
+      rightHand.x += (rightHand.tx - rightHand.x) * 0.10;
+      rightHand.y += (rightHand.ty - rightHand.y) * 0.10;
+
+      const { cx, cy } = getStageCenter();
+      drawCyberRoom(cx, cy);
+
+      // Polvo holográfico ascendente
+      for (const d of DUST) {
+        d.y -= d.vy;
+        if (d.y < 0) { d.y = 1; d.x = Math.random(); }
+        const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2 + d.ph));
+        ctx.fillStyle = d.hue === "#ef4444" ? `rgba(248,113,113,${a.toFixed(2)})` : `rgba(125,211,252,${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const rects = getScreenRects();
+      const rectMap = Object.fromEntries(rects.map((r) => [r.screen.id, r]));
+
+      // Dibuja pantallas traseras (GPON y OZmap), luego Bio-Androide T-800, luego pantallas frontales laterales + haces
+      for (const item of rects) {
+        if (Math.abs(item.screen.angle) < 0.4) drawHolographicScreen(item, nowMs);
+      }
+
+      drawBioAndroidT800(cx, cy);
+
+      for (const item of rects) {
+        if (Math.abs(item.screen.angle) >= 0.4) drawHolographicScreen(item, nowMs);
+      }
+
+      // Haces láser/datos viajando desde las manos del T-800 hacia las pantallas activas
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      beams = beams.filter((b) => b.p <= 1.05);
+      for (const b of beams) {
+        b.p += b.speed;
+        if (b.p < 0 || b.p > 1) continue;
+        const target = rectMap[b.screenId];
+        if (!target) continue;
+        const sx = cx + (b.side === "left" ? leftHand.x : rightHand.x);
+        const sy = cy + 28 + (b.side === "left" ? leftHand.y : rightHand.y);
+        const px = sx + (target.x - sx) * b.p;
+        const py = sy + (target.y - sy) * b.p;
+
+        ctx.strokeStyle = `${b.color}55`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(target.x, target.y);
+        ctx.stroke();
+
+        const orb = ctx.createRadialGradient(px, py, 1, px, py, 14);
+        orb.addColorStop(0, "#ffffff");
+        orb.addColorStop(0.4, b.color);
+        orb.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(px, py, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
 
       requestAnimationFrame(render);
     }
 
     resize();
-    connectSSE();
+    connectLive();
     window.addEventListener("resize", resize);
     requestAnimationFrame(render);
   </script>
